@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cabana Gestão | Entrar</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandPrimary: '#CD6839',
+            brandBg: '#FDF8F3',
+            brandGreen: '#8C9F80',
+            brandDark: '#333333',
+            brandLight: '#FFF8F0',
+          },
+          fontFamily: {
+            serif: ['Playfair Display', 'serif'],
+            sans: ['Montserrat', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 12px 40px rgba(0,0,0,.08)',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-brandBg font-sans text-brandDark">
+  <main class="min-h-screen grid lg:grid-cols-2">
+    <section class="hidden lg:flex flex-col justify-between p-12 bg-white border-r border-black/5">
+      <div>
+        <div class="flex items-center gap-3 mb-12">
+          <div class="w-12 h-12 rounded-full bg-brandPrimary/10 border border-brandPrimary/20 flex items-center justify-center text-brandPrimary font-bold">CC</div>
+          <div>
+            <p class="font-serif text-2xl font-bold text-brandPrimary leading-none">Cabana</p>
+            <p class="text-[11px] uppercase tracking-[0.28em] text-brandGreen font-semibold">Gestão Criativa</p>
+          </div>
+        </div>
+
+        <p id="login-side-badge" class="inline-flex items-center gap-2 rounded-full bg-brandGreen/10 text-brandGreen px-4 py-1.5 text-xs font-bold uppercase tracking-[0.22em] mb-6">Sua área de gestão</p>
+        <h1 id="login-side-title" class="font-serif text-5xl leading-tight font-bold max-w-xl mb-5">Organize seus materiais, precifique com mais segurança e acompanhe seus orçamentos em um só lugar.</h1>
+        <p id="login-side-description" class="max-w-xl text-lg text-black/65 leading-relaxed">Entre na sua conta para continuar de onde parou e acessar seus dados em qualquer dispositivo.</p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4">
+        <div class="rounded-3xl bg-brandBg p-5 border border-black/5"><p class="text-sm font-bold">Materiais</p><p class="text-xs text-black/60 mt-1">Controle do que você usa</p></div>
+        <div class="rounded-3xl bg-brandBg p-5 border border-black/5"><p class="text-sm font-bold">Precificação</p><p class="text-xs text-black/60 mt-1">Preço com mais clareza</p></div>
+        <div class="rounded-3xl bg-brandBg p-5 border border-black/5"><p class="text-sm font-bold">Orçamentos</p><p class="text-xs text-black/60 mt-1">Histórico e acompanhamento</p></div>
+      </div>
+    </section>
+
+    <section class="flex items-center justify-center p-6 md:p-10">
+      <div class="w-full max-w-md rounded-[2rem] bg-white shadow-2xl border border-black/5 p-7 md:p-8">
+        <div class="lg:hidden flex items-center gap-3 mb-8">
+          <div class="w-11 h-11 rounded-full bg-brandPrimary/10 border border-brandPrimary/20 flex items-center justify-center text-brandPrimary font-bold">CC</div>
+          <div>
+            <p class="font-serif text-2xl font-bold text-brandPrimary leading-none">Cabana</p>
+            <p class="text-[11px] uppercase tracking-[0.28em] text-brandGreen font-semibold">Gestão Criativa</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 rounded-2xl bg-brandBg p-1 mb-6 border border-black/5">
+          <button id="login-mode-btn" type="button" data-auth-mode-btn="login" class="rounded-xl px-3 py-2.5 text-sm font-bold bg-white text-brandDark shadow-soft">Entrar</button>
+          <button id="register-mode-btn" type="button" data-auth-mode-btn="register" class="rounded-xl px-3 py-2.5 text-sm font-bold text-black/55 hover:text-brandPrimary transition">Criar conta grátis</button>
+        </div>
+
+        <div class="mb-6">
+          <p id="auth-eyebrow" class="text-sm uppercase tracking-[0.22em] text-brandGreen font-bold mb-2">Bem-vinda de volta</p>
+          <h2 id="auth-title" class="font-serif text-3xl font-bold mb-2">Entrar</h2>
+          <p id="auth-description" class="text-sm text-black/60 leading-relaxed">Use seu e-mail e senha para acessar sua conta.</p>
+        </div>
+
+        <form id="gestao-login-form" class="space-y-4" data-auth-mode="login">
+          <div id="name-field" class="hidden">
+            <label for="display-name" class="block text-xs uppercase tracking-[0.18em] text-black/45 font-bold mb-2">Nome ou nome do ateliê</label>
+            <input id="display-name" name="displayName" type="text" autocomplete="name" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="Ex: Ateliê da Maria" />
+          </div>
+
+          <div>
+            <label for="email" class="block text-xs uppercase tracking-[0.18em] text-black/45 font-bold mb-2">E-mail</label>
+            <input id="email" name="email" type="email" autocomplete="email" required class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="voce@email.com" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-2">
+              <label for="password" class="block text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Senha</label>
+              <button type="button" id="toggle-password" class="text-xs font-semibold text-brandPrimary hover:opacity-80 transition">Mostrar senha</button>
+            </div>
+            <input id="password" name="password" type="password" autocomplete="current-password" required minlength="6" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="Sua senha" />
+            <p id="password-helper" class="hidden text-xs text-black/45 mt-2">Use pelo menos 6 caracteres.</p>
+          </div>
+
+          <div id="auth-info-card" class="rounded-2xl bg-brandBg border border-black/5 p-4 text-sm text-black/65 leading-relaxed">Seus materiais, configurações e orçamentos ficam salvos na sua conta para você acessar em qualquer dispositivo.</div>
+
+          <button id="login-submit" type="submit" class="w-full rounded-2xl bg-brandPrimary text-white py-3.5 font-semibold hover:brightness-95 transition">Entrar na Gestão</button>
+        </form>
+
+        <div class="mt-5 flex flex-col gap-3">
+          <a href="/planos/" class="w-full rounded-2xl border border-brandPrimary/20 text-brandPrimary py-3 text-center font-semibold hover:bg-brandLight transition">Ver planos</a>
+          <a href="/" class="w-full rounded-2xl border border-black/10 py-3 text-center font-semibold hover:bg-black/5 transition">Voltar ao site</a>
+        </div>
+
+        <div id="login-feedback" class="hidden mt-5 rounded-2xl px-4 py-3 text-sm font-semibold"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="../js/services/authService.js"></script>
+</body>
+</html>

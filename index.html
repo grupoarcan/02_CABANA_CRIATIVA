@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cabana Criativa | Vitrine de Trabalhos Personalizados</title>
+  <meta name="description" content="Vitrine institucional da Cabana Criativa com trabalhos personalizados já realizados. Consulte disponibilidade pelo WhatsApp ou acesse /catalogos para produtos ativos." />
+  <base href="/">
+  <link rel="icon" href="https://i.imgur.com/qa9Fr0D.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'brand-primary': '#CD6839',
+            'brand-bg': '#FDF8F3',
+            'brand-green': '#8C9F80',
+            'brand-dark': '#333333',
+            'brand-light': '#FFF8F0',
+          },
+          fontFamily: {
+            'serif': ['Playfair Display', 'serif'],
+            'sans': ['Montserrat', 'sans-serif'],
+          },
+          boxShadow: {
+            'soft': '0 12px 40px rgba(0,0,0,0.08)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Montserrat', sans-serif; color: #333333; background-color: #FDF8F3; }
+    h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+    .glass-nav { background: rgba(255,255,255,0.92); backdrop-filter: blur(14px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .product-image { transition: transform .55s ease; }
+    .group:hover .product-image { transform: scale(1.05); }
+    .fade-up { animation: fadeUp .7s ease both; }
+    .modal { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s ease, visibility .25s ease; }
+    .modal.active { opacity: 1; visibility: visible; pointer-events: auto; }
+    .pulse-soft { animation: pulseSoft 2s infinite; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px);} to { opacity: 1; transform: translateY(0);} }
+    @keyframes floatY { 0% { transform: translateY(0px);} 50% { transform: translateY(-10px);} 100% { transform: translateY(0px);} }
+    @keyframes pulseSoft { 0%, 100% { box-shadow: 0 0 0 0 rgba(205,104,57,0.15);} 50% { box-shadow: 0 0 0 10px rgba(205,104,57,0.04);} }
+    .hero-float { animation: floatY 6s ease-in-out infinite; }
+    .product-card-highlight { animation: productHighlight 2.6s ease-in-out 1; position: relative; z-index: 5; }
+    @keyframes productHighlight {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(205,104,57,0); }
+      15% { transform: scale(1.02); box-shadow: 0 0 0 10px rgba(205,104,57,0.12); }
+      35% { transform: scale(1.03); box-shadow: 0 0 0 18px rgba(205,104,57,0.08); }
+      55% { transform: scale(1.015); box-shadow: 0 0 0 8px rgba(205,104,57,0.10); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(205,104,57,0); }
+    }
+    .product-highlight-ring::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 2rem;
+      border: 2px solid rgba(205,104,57,.55);
+      box-shadow: 0 0 22px rgba(205,104,57,.28);
+      pointer-events: none;
+      animation: ringBlink .9s ease-in-out 3;
+    }
+    @keyframes ringBlink { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
+  </style>
+</head>
+<body class="antialiased pt-24 md:pt-28">
+  <nav class="fixed top-0 left-0 w-full z-40 glass-nav border-b border-white/60 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="h-20 flex items-center justify-between gap-4">
+        <a href="#topo" class="flex items-center gap-3">
+          <img src="https://i.imgur.com/qa9Fr0D.jpeg" alt="Cabana Criativa" class="h-12 w-12 rounded-full border-2 border-brand-primary object-cover p-0.5 bg-white">
+          <div class="flex flex-col leading-none">
+            <span class="font-serif font-bold text-xl text-brand-primary tracking-wide">CABANA</span>
+            <span class="text-[10px] uppercase tracking-[0.22em] text-brand-green font-semibold">Criativa Atelier</span>
+          </div>
+        </a>
+
+        <div class="hidden md:flex items-center gap-7 text-sm font-medium text-gray-600">
+          <a href="#catalogo" class="hover:text-brand-primary transition">Trabalhos</a>
+          <a href="#como-funciona" class="hover:text-brand-primary transition">Como consultar</a>
+          <a href="#gestao-personalizados" class="hover:text-brand-primary transition">Gestão</a>
+          <a href="#faq" class="hover:text-brand-primary transition">Dúvidas</a>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a id="instagram-header-link" href="#" target="_blank" class="hidden sm:inline-flex items-center gap-2 border border-brand-green text-brand-green hover:bg-brand-green hover:text-white transition rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wide">
+            <i class="fab fa-instagram"></i> Instagram
+          </a>
+          <a id="nav-whatsapp-link" href="#" target="_blank" class="inline-flex items-center gap-2 bg-brand-primary hover:bg-brand-dark text-white transition rounded-full px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wide shadow-lg pulse-soft">
+            <i class="fab fa-whatsapp"></i> Falar no WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main id="topo">
+    <section class="relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-br from-white via-brand-bg to-[#f6eee7]"></div>
+      <div class="absolute top-0 right-0 w-[40rem] h-[40rem] bg-brand-primary/5 rounded-full blur-3xl -translate-y-40 translate-x-20"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <div class="fade-up">
+            <span id="hero-badge" class="inline-flex items-center gap-2 bg-brand-green/10 text-brand-green rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] mb-5"><i class="fas fa-star"></i> Vitrine de trabalhos realizados</span>
+            <h1 id="hero-title" class="text-4xl sm:text-5xl lg:text-6xl font-bold text-brand-dark leading-tight mb-5">Trabalhos personalizados <span class="text-brand-primary italic">já realizados</span> para inspirar sua próxima criação.</h1>
+            <p id="hero-description" class="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl mb-8">Esta página reúne referências e criações que já passaram pela Cabana Criativa. Nem tudo está ativo continuamente: para consultar disponibilidade, prazo e possibilidade de produção, fale com a gente pelo WhatsApp.</p>
+
+            <div class="flex flex-col sm:flex-row gap-3 mb-8">
+              <a id="catalog-channel-link" href="#" target="_blank" class="inline-flex items-center justify-center gap-2 bg-brand-primary hover:bg-brand-dark text-white transition rounded-full px-7 py-4 text-sm font-bold uppercase tracking-wide shadow-lg">
+                <i class="fas fa-bag-shopping"></i> <span id="hero-primary-label">Ver produtos ativos</span>
+              </a>
+              <a id="hero-whatsapp-link" href="#" target="_blank" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-brand-light text-brand-dark transition rounded-full px-7 py-4 text-sm font-bold uppercase tracking-wide border border-gray-200">
+                <i class="fab fa-whatsapp text-green-600"></i> <span id="hero-secondary-label">Consultar disponibilidade</span>
+              </a>
+            </div>
+            <div id="catalogos-cta-card" class="rounded-3xl bg-white/80 border border-[#ead8cc] shadow-soft p-5 max-w-2xl">
+              <p id="catalogos-cta-title" class="font-bold text-brand-dark mb-1">Quer consultar produtos ativos?</p>
+              <p id="catalogos-cta-text" class="text-sm text-gray-600 mb-4">A home é uma vitrine de trabalhos realizados. Para produtos ativos, coleções e futuras funções de shopping, siga para a página de catálogos online.</p>
+              <a id="catalogos-cta-link" href="/catalogos" class="inline-flex items-center justify-center gap-2 rounded-full bg-brand-dark hover:bg-brand-primary text-white px-5 py-3 text-xs font-bold uppercase tracking-wide transition"><i class="fas fa-arrow-up-right-from-square"></i> <span id="catalogos-cta-label">Ir para catálogos ativos</span></a>
+            </div>
+          </div>
+
+          <div class="relative fade-up lg:justify-self-end">
+            <div class="hero-float relative max-w-xl mx-auto">
+              <img id="hero-image" src="https://i.imgur.com/r5cCCg6.jpeg" alt="Personalizados Cabana Criativa" class="w-full h-[470px] object-cover rounded-[2rem] shadow-2xl border-4 border-white">
+              <div class="absolute -bottom-5 -left-3 sm:-left-7 bg-white rounded-2xl p-4 sm:p-5 shadow-2xl border-l-[8px] border-brand-primary max-w-[260px]">
+                <p id="hero-card-title" class="font-serif text-2xl font-black text-brand-primary leading-none mb-1">Referência real</p>
+                <p id="hero-card-subtitle" class="text-xs text-gray-500 uppercase tracking-widest">Disponibilidade variável ✨</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="gestao-personalizados" class="py-12 md:py-16 bg-white border-y border-gray-100">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-[1.05fr,0.95fr] gap-8 items-center rounded-[2rem] bg-gradient-to-br from-brand-dark via-[#3f352f] to-brand-primary p-6 sm:p-8 md:p-10 shadow-2xl overflow-hidden relative">
+          <div class="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-white/10 blur-3xl"></div>
+          <div class="absolute -left-24 -bottom-24 w-72 h-72 rounded-full bg-brand-green/20 blur-3xl"></div>
+
+          <div class="relative text-white">
+            <span class="inline-flex items-center gap-2 bg-white/10 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] mb-5">
+              <i class="fas fa-calculator"></i> App para papelaria personalizada
+            </span>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-5">
+              Gestão de Personalizados: precifique com segurança e envie orçamentos profissionais.
+            </h2>
+            <p class="text-white/80 leading-relaxed text-base sm:text-lg max-w-2xl mb-7">
+              Controle materiais, custos da operação, salários, margem de lucro e pedidos em um fluxo simples, pensado para quem produz personalizados e precisa parar de vender no escuro.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <a href="https://cabanacriativa.com.br/planos" class="inline-flex items-center justify-center gap-2 bg-white text-brand-dark hover:bg-brand-light transition rounded-full px-7 py-4 text-sm font-bold uppercase tracking-wide shadow-lg">
+                <i class="fas fa-arrow-right"></i> Acessar Gestão
+              </a>
+              <a href="#como-funciona" class="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 text-white transition rounded-full px-7 py-4 text-sm font-bold uppercase tracking-wide border border-white/20">
+                <i class="fas fa-circle-info"></i> Ver como funciona
+              </a>
+            </div>
+          </div>
+
+          <div class="relative bg-white text-brand-dark rounded-[1.8rem] p-5 sm:p-6 shadow-2xl border border-white/60">
+            <p class="text-xs uppercase tracking-[0.22em] text-brand-green font-bold mb-3">Feito para transformar cálculo em venda</p>
+            <div class="grid gap-3">
+              <div class="rounded-2xl bg-brand-bg p-4 border border-black/5">
+                <p class="font-bold flex items-center gap-2"><i class="fas fa-boxes-stacked text-brand-primary"></i> Materiais e estoque</p>
+                <p class="text-sm text-gray-600 mt-1">Cadastre insumos, tintas, papéis, acabamentos e custos reais.</p>
+              </div>
+              <div class="rounded-2xl bg-brand-bg p-4 border border-black/5">
+                <p class="font-bold flex items-center gap-2"><i class="fas fa-chart-line text-brand-primary"></i> Preço profissional</p>
+                <p class="text-sm text-gray-600 mt-1">Inclui operação, mão de obra e lucro sem confundir salário com caixa da empresa.</p>
+              </div>
+              <div class="rounded-2xl bg-brand-bg p-4 border border-black/5">
+                <p class="font-bold flex items-center gap-2"><i class="fab fa-whatsapp text-green-600"></i> Orçamento pronto</p>
+                <p class="text-sm text-gray-600 mt-1">Gere mensagem detalhada, PDF e acompanhamento por status.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalogo" class="py-14 md:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-8">
+          <div>
+            <span class="inline-flex items-center gap-2 text-brand-green bg-brand-green/10 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] mb-4">
+              <i class="fas fa-book-open"></i> Vitrine institucional
+            </span>
+            <h2 id="catalog-title" class="text-3xl sm:text-4xl font-bold text-brand-dark mb-3">Trabalhos realizados para inspirar sua encomenda</h2>
+            <p id="catalog-description" class="text-gray-600 max-w-2xl">Os itens abaixo são referências de trabalhos já realizados. Para produtos ativos, coleções e funcionalidades de shopping, acesse a área de catálogos online.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-gray-200 p-3 shadow-soft w-full lg:w-auto">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <div class="relative">
+                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                <input id="search-input" type="text" placeholder="Buscar trabalho, tema ou referência..." class="w-full sm:w-72 pl-11 pr-4 py-3 rounded-xl bg-brand-bg border border-transparent focus:border-brand-primary outline-none text-sm">
+              </div>
+              <div class="relative">
+                <select id="category-filter" class="w-full sm:w-56 appearance-none pl-4 pr-10 py-3 rounded-xl bg-brand-bg border border-transparent focus:border-brand-primary outline-none text-sm">
+                  <option value="todos">Todos os temas</option>
+                </select>
+                <i class="fas fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="category-pills" class="flex gap-3 overflow-x-auto no-scrollbar pb-2 mb-8"></div>
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-7"></div>
+        <div id="empty-state" class="hidden bg-white rounded-3xl border border-dashed border-gray-300 p-12 text-center shadow-soft mt-6">
+          <i class="fas fa-box-open text-4xl text-brand-primary mb-4"></i>
+          <h3 class="text-2xl font-bold text-brand-dark mb-2">Nenhuma referência encontrada</h3>
+          <p class="text-gray-600 mb-5">Tente buscar por outro tema ou selecione uma categoria diferente.</p>
+          <button onclick="App.resetFilters()" class="inline-flex items-center gap-2 bg-brand-primary hover:bg-brand-dark text-white rounded-full px-6 py-3 text-sm font-bold uppercase tracking-wide transition">
+            <i class="fas fa-rotate-left"></i> Limpar filtros
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="como-funciona" class="py-14 md:py-20 bg-white border-y border-gray-100">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+          <span id="how-badge" class="inline-flex items-center gap-2 text-brand-green bg-brand-green/10 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] mb-4"><i class="fas fa-sparkles"></i> Consulta guiada</span>
+          <h2 id="how-title" class="text-3xl sm:text-4xl font-bold text-brand-dark mb-4">Da inspiração à consulta personalizada</h2>
+          <p id="how-description" class="text-gray-600">Vitrine institucional serve para te ajudar a visualizar possibilidades. O orçamento é feito no atendimento, considerando o que você realmente precisa.</p>
+        </div>
+
+        <div id="how-steps-grid" class="grid md:grid-cols-4 gap-5">
+          <div class="rounded-3xl bg-brand-bg p-6"><div class="w-12 h-12 rounded-2xl bg-white text-brand-primary flex items-center justify-center shadow-soft mb-5"><i class="fas fa-heart"></i></div><h3 class="text-xl font-bold text-brand-dark mb-2">1. Veja as referências</h3><p class="text-sm text-gray-600">Use os trabalhos realizados como inspiração para sua ideia.</p></div>
+          <div class="rounded-3xl bg-brand-bg p-6"><div class="w-12 h-12 rounded-2xl bg-white text-brand-primary flex items-center justify-center shadow-soft mb-5"><i class="fab fa-whatsapp"></i></div><h3 class="text-xl font-bold text-brand-dark mb-2">2. Consulte disponibilidade</h3><p class="text-sm text-gray-600">Clique no WhatsApp e envie a referência, tema, quantidade e prazo.</p></div>
+          <div class="rounded-3xl bg-brand-bg p-6"><div class="w-12 h-12 rounded-2xl bg-white text-brand-primary flex items-center justify-center shadow-soft mb-5"><i class="fas fa-file-signature"></i></div><h3 class="text-xl font-bold text-brand-dark mb-2">3. Validamos possibilidades</h3><p class="text-sm text-gray-600">Verificamos se o modelo está ativo, se pode ser adaptado ou se há opção similar.</p></div>
+          <div class="rounded-3xl bg-brand-bg p-6"><div class="w-12 h-12 rounded-2xl bg-white text-brand-primary flex items-center justify-center shadow-soft mb-5"><i class="fas fa-gift"></i></div><h3 class="text-xl font-bold text-brand-dark mb-2">4. Pedido sob encomenda</h3><p class="text-sm text-gray-600">Com tudo aprovado, seguimos para produção personalizada com cuidado.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="depoimentos" class="py-14 md:py-20 overflow-hidden">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-10">
+          <span class="inline-flex items-center gap-2 text-brand-green bg-brand-green/10 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] mb-4">
+            <i class="fas fa-comments"></i> Confiança
+          </span>
+          <h2 id="testimonials-title" class="text-3xl sm:text-4xl font-bold text-brand-dark mb-3">Quem escolhe a Cabana Criativa busca cuidado em cada detalhe</h2>
+          <p id="testimonials-description" class="text-gray-600">Espaço pensado para reunir registros e retornos carinhosos de clientes.</p>
+        </div>
+        <div id="testimonials-grid" class="grid md:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <section class="py-14 md:py-16 bg-brand-dark text-white">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-[1.4fr,0.9fr] gap-8 items-center">
+          <div>
+            <span id="cta-badge" class="inline-flex items-center gap-2 bg-white/10 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] mb-4"><i class="fas fa-message"></i> Atendimento direto</span>
+            <h2 id="cta-title" class="text-3xl sm:text-4xl font-bold mb-4">Gostou de algum trabalho? Consulte disponibilidade no WhatsApp.</h2>
+            <p id="cta-description" class="text-white/80 leading-relaxed max-w-2xl">Envie a referência que gostou, o tema desejado, quantidade e data do evento. Para produtos ativos com experiência de shopping, acesse nossa página de catálogos online.</p>
+          </div>
+          <div class="bg-white text-brand-dark rounded-3xl p-6 shadow-2xl">
+            <h3 id="cta-card-title" class="text-2xl font-bold mb-4">Para agilizar sua consulta</h3>
+            <ul id="cta-checklist" class="space-y-3 text-sm text-gray-600">
+              <li class="flex gap-3"><i class="fas fa-check text-brand-primary mt-1"></i><span>Nome, print ou link da referência</span></li>
+              <li class="flex gap-3"><i class="fas fa-check text-brand-primary mt-1"></i><span>Tema ou estilo desejado</span></li>
+              <li class="flex gap-3"><i class="fas fa-check text-brand-primary mt-1"></i><span>Quantidade aproximada</span></li>
+              <li class="flex gap-3"><i class="fas fa-check text-brand-primary mt-1"></i><span>Prazo ou data do evento</span></li>
+            </ul>
+            <a id="section-whatsapp-link" href="#" target="_blank" class="mt-6 inline-flex items-center justify-center gap-2 w-full bg-green-600 hover:bg-green-700 text-white rounded-full px-6 py-4 text-sm font-bold uppercase tracking-wide transition">
+              <i class="fab fa-whatsapp"></i> <span id="section-whatsapp-label">Consultar disponibilidade</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="py-14 md:py-20 bg-white border-t border-gray-100">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+          <span class="inline-flex items-center gap-2 text-brand-green bg-brand-green/10 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] mb-4"><i class="fas fa-circle-question"></i> Dúvidas frequentes</span>
+          <h2 id="faq-title" class="text-3xl sm:text-4xl font-bold text-brand-dark mb-4">Perguntas que ajudam a decidir mais rápido</h2>
+        </div>
+        <div id="faq-list" class="space-y-4">
+          <details class="group bg-brand-bg rounded-2xl p-5"><summary class="flex items-center justify-between cursor-pointer list-none font-bold text-brand-dark">Essa home mostra produtos disponíveis?<i class="fas fa-plus text-brand-primary group-open:rotate-45 transition"></i></summary><p class="text-sm text-gray-600 mt-3 leading-relaxed">Não. Esta home é uma vitrine de trabalhos realizados. Produtos ativos e funcionalidades de catálogo/shopping ficam em cabanacriativa.com.br/catalogos.</p></details>
+          <details class="group bg-brand-bg rounded-2xl p-5"><summary class="flex items-center justify-between cursor-pointer list-none font-bold text-brand-dark">Vocês personalizam no tema da minha festa?<i class="fas fa-plus text-brand-primary group-open:rotate-45 transition"></i></summary><p class="text-sm text-gray-600 mt-3 leading-relaxed">Sim. No atendimento, alinhamos o tema, estilo, detalhes e referências para verificar as possibilidades de personalização.</p></details>
+          <details class="group bg-brand-bg rounded-2xl p-5"><summary class="flex items-center justify-between cursor-pointer list-none font-bold text-brand-dark">Onde vejo produtos ativos?<i class="fas fa-plus text-brand-primary group-open:rotate-45 transition"></i></summary><p class="text-sm text-gray-600 mt-3 leading-relaxed">Acesse cabanacriativa.com.br/catalogos para ver produtos ativos. Na home, use o WhatsApp para consultar disponibilidade de trabalhos já realizados.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white py-12 border-t border-gray-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <img src="https://i.imgur.com/qa9Fr0D.jpeg" alt="Cabana Criativa" class="w-16 h-16 rounded-full mx-auto mb-4 border-2 border-brand-primary object-cover p-0.5">
+      <p class="font-serif text-2xl font-bold text-brand-dark mb-2">Cabana Criativa</p>
+      <p class="text-sm text-gray-600 max-w-xl mx-auto mb-6">Personalizados criativos para festas, lembranças e ocasiões especiais. Uma vitrine de trabalhos reais para inspirar sua próxima encomenda.</p>
+      <div class="flex justify-center gap-4 mb-6">
+        <a id="instagram-footer-link" href="#" target="_blank" class="w-11 h-11 rounded-full bg-brand-bg hover:bg-brand-primary hover:text-white text-brand-primary flex items-center justify-center transition"><i class="fab fa-instagram"></i></a>
+        <a id="footer-whatsapp-link" href="#" target="_blank" class="w-11 h-11 rounded-full bg-brand-bg hover:bg-brand-primary hover:text-white text-brand-primary flex items-center justify-center transition"><i class="fab fa-whatsapp"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="product-modal" class="modal fixed inset-0 z-50 bg-black/70 p-4 md:p-8">
+    <div class="max-w-6xl mx-auto h-full flex items-center justify-center">
+      <div class="w-full bg-white rounded-[2rem] overflow-hidden shadow-2xl relative">
+        <button onclick="App.closeModal()" class="absolute top-4 right-4 z-10 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-brand-dark shadow flex items-center justify-center"><i class="fas fa-xmark text-xl"></i></button>
+        <div class="grid lg:grid-cols-[1fr,0.9fr]">
+          <div class="bg-brand-bg p-4 sm:p-6">
+            <img id="modal-main-image" src="" alt="" class="w-full h-[320px] sm:h-[520px] object-cover rounded-[1.5rem]">
+            <div id="modal-thumbs" class="flex gap-3 mt-4 overflow-x-auto no-scrollbar"></div>
+          </div>
+          <div class="p-6 sm:p-8 lg:p-10 flex flex-col">
+            <span id="modal-category" class="inline-flex bg-brand-green/10 text-brand-green rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] w-max mb-4"></span>
+            <h3 id="modal-title" class="text-3xl sm:text-4xl font-bold text-brand-dark mb-4"></h3>
+            <p id="modal-description" class="text-gray-600 leading-relaxed mb-8"></p>
+            <div class="rounded-3xl bg-brand-bg border border-[#efe1d7] p-5 mb-8">
+              <p class="text-xs uppercase tracking-[0.18em] text-gray-500 font-bold mb-2">Atendimento consultivo</p>
+              <p class="text-sm text-brand-dark">Este item é personalizado. Consulte disponibilidade, tema, quantidade, prazo e valor final no atendimento.</p>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3 mt-auto">
+              <a href="#" id="modal-whatsapp" target="_blank" class="inline-flex items-center justify-center gap-2 bg-brand-primary hover:bg-brand-dark text-white rounded-full px-6 py-4 text-sm font-bold uppercase tracking-wide transition"><i class="fab fa-whatsapp"></i> ${HomeConfig.cardConsultLabel || 'Consultar disponibilidade'} disponibilidade</a>
+              <button onclick="App.copyProductLink()" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-brand-bg text-brand-dark rounded-full px-6 py-4 text-sm font-bold uppercase tracking-wide border border-gray-200 transition"><i class="fas fa-share-nodes"></i> Copiar link</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script type="module">
+  import { collection, getDocs, getDoc, doc } from 'https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js';
+  import { db } from './firebase-config.js';
+
+  const DEFAULT_CONFIG = {
+    whatsapp: '5581987995009',
+    channel: 'https://whatsapp.com/channel/0029VbBAsX2DZ4LWyFjGF02Z',
+    instagram: 'https://www.instagram.com/cabanacriativa.atelie',
+    defaultMsg: 'Olá! Quero consultar disponibilidade de um trabalho realizado pela Cabana Criativa.',
+    siteUrl: 'https://cabanacriativa.netlify.app',
+    heroPrimaryLabel: 'Ver produtos ativos',
+    catalogosUrl: 'https://cabanacriativa.com.br/catalogos',
+    heroSecondaryLabel: 'Consultar disponibilidade',
+    sectionWhatsappLabel: 'Consultar disponibilidade',
+    heroSecondaryMsg: 'Olá! Quero consultar a disponibilidade de um trabalho realizado pela Cabana Criativa.',
+    productMsgTemplate: 'Olá! Vi este trabalho realizado pela Cabana Criativa e quero consultar disponibilidade para produzir/adaptar algo nesse estilo: {{produto}}\n\nLink da referência: {{link}}'
+  };
+
+  const DEFAULT_HOME = {
+    heroBadge: 'Vitrine de trabalhos realizados',
+    heroTitleHtml: 'Trabalhos personalizados <span class="text-brand-primary italic">já realizados</span> para inspirar sua próxima criação.',
+    heroDescription: 'Esta página reúne referências e criações que já passaram pela Cabana Criativa. Nem tudo está ativo continuamente: para consultar disponibilidade, prazo e possibilidade de produção, fale com a gente pelo WhatsApp.',
+    heroImage: 'https://i.imgur.com/r5cCCg6.jpeg',
+    heroCardTitle: 'Referência real',
+    heroCardSubtitle: 'Disponibilidade variável ✨',
+    catalogTitle: 'Trabalhos realizados para inspirar sua encomenda',
+    catalogDescription: 'Os itens abaixo são referências de trabalhos já realizados. Para produtos ativos, coleções e funcionalidades de shopping, acesse a área de catálogos online.',
+    catalogosCtaTitle: 'Quer consultar produtos ativos?',
+    catalogosCtaText: 'A home é uma vitrine de trabalhos realizados. Para produtos ativos, coleções e futuras funções de shopping, siga para a página de catálogos online.',
+    catalogosCtaLabel: 'Ir para catálogos ativos',
+    cardNoticeTitle: 'Vitrine de referência',
+    cardNoticeText: 'Disponibilidade, adaptação e valores sob consulta',
+    cardDetailsLabel: 'Ver detalhes',
+    cardConsultLabel: 'Consultar disponibilidade',
+    howBadge: 'Consulta guiada',
+    howTitle: 'Da inspiração à consulta personalizada',
+    howDescription: 'A home serve como vitrine de trabalhos realizados. A consulta acontece pelo WhatsApp, e os produtos ativos ficam na página de catálogos online.',
+    howSteps: [
+      { icon: 'fas fa-heart', title: '1. Veja as referências', text: 'Use os trabalhos realizados como inspiração para sua ideia.' },
+      { icon: 'fab fa-whatsapp', title: '2. Consulte disponibilidade', text: 'Clique no WhatsApp e envie a referência, tema, quantidade e prazo.' },
+      { icon: 'fas fa-file-signature', title: '3. Validamos possibilidades', text: 'Verificamos se o modelo está ativo, se pode ser adaptado ou se há opção similar.' },
+      { icon: 'fas fa-gift', title: '4. Pedido sob encomenda', text: 'Com tudo aprovado, seguimos para produção personalizada com cuidado.' }
+    ],
+    ctaBadge: 'Atendimento direto',
+    ctaTitle: 'Gostou de algum trabalho? Consulte disponibilidade no WhatsApp.',
+    ctaDescription: 'Envie a referência que gostou, o tema desejado, quantidade e data do evento. Para produtos ativos com experiência de shopping, acesse nossa página de catálogos online.',
+    ctaCardTitle: 'Para agilizar sua consulta',
+    ctaChecklist: ['Nome, print ou link da referência', 'Tema ou estilo desejado', 'Quantidade aproximada', 'Prazo ou data do evento'],
+    faqTitle: 'Perguntas que ajudam a decidir mais rápido',
+    faqs: [
+      { question: 'Essa home mostra produtos disponíveis?', answer: 'Não. Esta home é uma vitrine de trabalhos realizados. Produtos ativos e funcionalidades de catálogo/shopping ficam em cabanacriativa.com.br/catalogos.' },
+      { question: 'Vocês personalizam no tema da minha festa?', answer: 'Sim. No atendimento, alinhamos o tema, estilo, detalhes e referências para verificar as possibilidades de personalização.' },
+      { question: 'Onde vejo produtos ativos?', answer: 'Acesse cabanacriativa.com.br/catalogos para ver produtos ativos. Na home, use o WhatsApp para consultar disponibilidade de trabalhos já realizados.' }
+    ],
+    testimonialsTitle: 'Quem escolhe a Cabana Criativa busca cuidado em cada detalhe',
+    testimonialsDescription: 'Espaço pensado para reunir registros e retornos carinhosos de clientes.',
+    testimonials: [
+      { image: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=900&q=80', text: 'Carinho, capricho e delicadeza em cada entrega.' },
+      { image: 'https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=900&q=80', text: 'Atendimento próximo e personalizado do início ao fim.' },
+      { image: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=80', text: 'Personalizados feitos para encantar e marcar momentos.' }
+    ]
+  };
+
+  let Config = { ...DEFAULT_CONFIG };
+  let HomeConfig = structuredClone(DEFAULT_HOME);
+  let Categories = [{ id: 'todos', label: 'Todos' }];
+  let Products = [];
+
+  function slugify(value) {
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  }
+
+  function normalizeImageUrl(url) {
+    const raw = String(url || '').trim();
+    if (!raw) return 'https://i.imgur.com/qa9Fr0D.jpeg';
+    if (raw.includes('imgur.com/') && !raw.includes('i.imgur.com/')) {
+      const clean = raw.split('?')[0].split('#')[0].replace(/\/+$/, '');
+      const id = clean.split('/').pop();
+      if (id && !id.includes('.')) return `https://i.imgur.com/${id}.jpg`;
+    }
+    return raw;
+  }
+
+  async function loadSiteDataFromFirestore() {
+    try {
+      const [productsSnap, categoriesSnap, settingsSnap, homeSnap] = await Promise.all([
+        getDocs(collection(db, 'produtos')),
+        getDocs(collection(db, 'categorias')),
+        getDoc(doc(db, 'settings', 'site')),
+        getDoc(doc(db, 'settings', 'home')),
+      ]);
+
+      Config = settingsSnap.exists() ? { ...DEFAULT_CONFIG, ...settingsSnap.data() } : { ...DEFAULT_CONFIG };
+      HomeConfig = homeSnap.exists() ? { ...structuredClone(DEFAULT_HOME), ...homeSnap.data() } : structuredClone(DEFAULT_HOME);
+
+      const loadedProducts = [];
+      productsSnap.forEach((docSnap) => {
+        const data = docSnap.data() || {};
+        const nome = data.nome || data.name || 'Produto sem nome';
+        const descricao = data.desc || data.description || 'Consulte disponibilidade, personalização e valor final no WhatsApp.';
+        let images = [];
+        if (Array.isArray(data.images) && data.images.length) images = data.images.map(normalizeImageUrl);
+        else if (data.imagem || data.image) images = [normalizeImageUrl(data.imagem || data.image)];
+
+        const cover = normalizeImageUrl(data.cover || data.imagem || data.image || 'https://i.imgur.com/qa9Fr0D.jpeg');
+        if (!images.length) images = [cover];
+        else if (cover && !images.includes(cover)) images = [cover, ...images];
+
+        loadedProducts.push({
+          id: docSnap.id,
+          slug: data.slug || slugify(nome || docSnap.id),
+          categories: Array.isArray(data.categories) && data.categories.length ? data.categories : ['todos'],
+          name: nome,
+          desc: descricao,
+          images,
+          cover,
+          status: data.status || 'published',
+          featured: Boolean(data.featured),
+          order: Number(data.order || 0),
+        });
+      });
+      Products = loadedProducts;
+
+      const loadedCategories = [];
+      categoriesSnap.forEach((docSnap) => {
+        const data = docSnap.data() || {};
+        const slug = data.slug || slugify(data.nome || data.label || data.name || docSnap.id);
+        loadedCategories.push({
+          id: slug,
+          label: data.nome || data.label || data.name || slug,
+          order: Number(data.order || 0),
+        });
+      });
+
+      if (loadedCategories.length) {
+        Categories = [{ id: 'todos', label: 'Todos' }, ...loadedCategories.sort((a,b) => a.order - b.order || a.label.localeCompare(b.label, 'pt-BR'))];
+      } else {
+        const categoryIds = new Set();
+        loadedProducts.forEach((product) => (product.categories || []).forEach((cat) => { if (cat && cat !== 'todos') categoryIds.add(cat); }));
+        Categories = [{ id: 'todos', label: 'Todos' }, ...Array.from(categoryIds).map((id) => ({ id, label: String(id).replace(/-/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase()) }))];
+      }
+    } catch (error) {
+      console.error('Erro ao carregar dados do Firestore:', error);
+      Products = [];
+      Categories = [{ id: 'todos', label: 'Todos' }];
+      Config = { ...DEFAULT_CONFIG };
+      HomeConfig = structuredClone(DEFAULT_HOME);
+    }
+  }
+
+  function getDefaultWhatsAppLink() {
+    const text = Config.heroSecondaryMsg || Config.defaultMsg;
+    return `https://api.whatsapp.com/send?phone=${Config.whatsapp}&text=${encodeURIComponent(text)}`;
+  }
+
+
+  function renderHomeSections() {
+    document.getElementById('hero-badge').innerHTML = `<i class="fas fa-star"></i> ${HomeConfig.heroBadge || ''}`;
+    document.getElementById('hero-title').innerHTML = HomeConfig.heroTitleHtml || '';
+    document.getElementById('hero-description').innerHTML = HomeConfig.heroDescription || '';
+    document.getElementById('hero-image').src = HomeConfig.heroImage || DEFAULT_HOME.heroImage;
+    document.getElementById('hero-card-title').textContent = HomeConfig.heroCardTitle || '';
+    document.getElementById('hero-card-subtitle').textContent = HomeConfig.heroCardSubtitle || '';
+    document.getElementById('catalog-title').textContent = HomeConfig.catalogTitle || '';
+    document.getElementById('catalog-description').textContent = HomeConfig.catalogDescription || '';
+    document.getElementById('how-badge').innerHTML = `<i class="fas fa-sparkles"></i> ${HomeConfig.howBadge || ''}`;
+    document.getElementById('how-title').textContent = HomeConfig.howTitle || '';
+    document.getElementById('how-description').textContent = HomeConfig.howDescription || '';
+    document.getElementById('cta-badge').innerHTML = `<i class="fas fa-message"></i> ${HomeConfig.ctaBadge || ''}`;
+    document.getElementById('cta-title').textContent = HomeConfig.ctaTitle || '';
+    document.getElementById('cta-description').textContent = HomeConfig.ctaDescription || '';
+    document.getElementById('cta-card-title').textContent = HomeConfig.ctaCardTitle || '';
+    document.getElementById('faq-title').textContent = HomeConfig.faqTitle || '';
+    document.getElementById('testimonials-title').textContent = HomeConfig.testimonialsTitle || '';
+    document.getElementById('testimonials-description').textContent = HomeConfig.testimonialsDescription || '';
+
+    document.getElementById('hero-primary-label').textContent = Config.heroPrimaryLabel || 'Ver produtos ativos';
+    document.getElementById('hero-secondary-label').textContent = Config.heroSecondaryLabel || 'Pedir orçamento';
+    document.getElementById('section-whatsapp-label').textContent = Config.sectionWhatsappLabel || 'Consultar disponibilidade';
+
+    const howGrid = document.getElementById('how-steps-grid');
+    howGrid.innerHTML = (HomeConfig.howSteps || []).map(step => `<div class="rounded-3xl bg-brand-bg p-6"><div class="w-12 h-12 rounded-2xl bg-white text-brand-primary flex items-center justify-center shadow-soft mb-5"><i class="${step.icon || 'fas fa-star'}"></i></div><h3 class="text-xl font-bold text-brand-dark mb-2">${step.title || ''}</h3><p class="text-sm text-gray-600">${step.text || ''}</p></div>`).join('');
+
+    document.getElementById('cta-checklist').innerHTML = (HomeConfig.ctaChecklist || []).map(item => `<li class="flex gap-3"><i class="fas fa-check text-brand-primary mt-1"></i><span>${item}</span></li>`).join('');
+    document.getElementById('faq-list').innerHTML = (HomeConfig.faqs || []).map(item => `<details class="group bg-brand-bg rounded-2xl p-5"><summary class="flex items-center justify-between cursor-pointer list-none font-bold text-brand-dark">${item.question}<i class="fas fa-plus text-brand-primary group-open:rotate-45 transition"></i></summary><p class="text-sm text-gray-600 mt-3 leading-relaxed">${item.answer}</p></details>`).join('');
+    document.getElementById('testimonials-grid').innerHTML = (HomeConfig.testimonials || []).map(item => `<div class="bg-white rounded-[1.8rem] p-4 shadow-soft border border-gray-100"><div class="rounded-[1.4rem] overflow-hidden bg-brand-bg mb-3 aspect-[4/5]"><img src="${item.image}" alt="Depoimento" class="w-full h-full object-cover"></div><div class="flex text-yellow-400 gap-1 mb-2 text-sm"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><p class="text-sm text-gray-600">${item.text}</p></div>`).join('');
+  }
+
+  function applyGlobalLinks() {
+    const map = {
+      'instagram-header-link': Config.instagram,
+      'instagram-footer-link': Config.instagram,
+      'catalog-channel-link': Config.catalogosUrl || 'https://cabanacriativa.com.br/catalogos',
+      'catalogos-cta-link': Config.catalogosUrl || 'https://cabanacriativa.com.br/catalogos',
+      'nav-whatsapp-link': getDefaultWhatsAppLink(),
+      'hero-whatsapp-link': getDefaultWhatsAppLink(),
+      'footer-whatsapp-link': getDefaultWhatsAppLink(),
+      'section-whatsapp-link': getDefaultWhatsAppLink(),
+    };
+    Object.entries(map).forEach(([id, href]) => { const el = document.getElementById(id); if (el) el.href = href; });
+  }
+
+  function getShareableProductLink(product) {
+    const fallbackBase = Config.siteUrl || 'https://cabanacriativa.netlify.app';
+    const current = (window.location && window.location.origin && window.location.origin !== 'null')
+      ? window.location.origin
+      : fallbackBase.replace(/\/$/, '');
+    return `${current}/.netlify/functions/share-product?p=${encodeURIComponent(product.slug)}`;
+  }
+
+  function openWhatsAppProduct(product) {
+    const productLink = getShareableProductLink(product);
+    const template = Config.productMsgTemplate || 'Olá! Vi este trabalho realizado pela Cabana Criativa e quero consultar disponibilidade para produzir/adaptar algo nesse estilo: {{produto}}\n\nLink da referência: {{link}}';
+    const text = template.replace(/{{produto}}/g, product.name || 'trabalho').replace(/{{link}}/g, productLink);
+    window.open(`https://api.whatsapp.com/send?phone=${Config.whatsapp}&text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+  }
+
+  const App = {
+    state: { selectedCategory: 'todos', search: '', currentProduct: null, currentImageIndex: 0 },
+
+    init() {
+      renderHomeSections();
+      applyGlobalLinks();
+      this.renderCategoryFilter();
+      this.renderCategoryPills();
+      this.bindEvents();
+      this.renderProducts();
+      this.handleHash();
+      window.addEventListener('popstate', () => this.handleHash());
+    },
+
+    bindEvents() {
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        this.state.search = e.target.value.toLowerCase().trim();
+        this.renderProducts();
+      });
+      document.getElementById('category-filter').addEventListener('change', (e) => {
+        this.state.selectedCategory = e.target.value;
+        this.syncActiveCategoryUI();
+        this.renderProducts();
+      });
+    },
+
+    renderCategoryFilter() {
+      document.getElementById('category-filter').innerHTML = Categories.map(cat => `<option value="${cat.id}">${cat.label}</option>`).join('');
+    },
+
+    renderCategoryPills() {
+      const container = document.getElementById('category-pills');
+      container.innerHTML = Categories.map(cat => `<button class="category-pill whitespace-nowrap rounded-full px-5 py-3 text-sm font-bold transition border" data-id="${cat.id}" onclick="App.setCategory('${cat.id}')">${cat.label}</button>`).join('');
+      this.syncActiveCategoryUI();
+    },
+
+    setCategory(categoryId) {
+      this.state.selectedCategory = categoryId;
+      document.getElementById('category-filter').value = categoryId;
+      this.syncActiveCategoryUI();
+      this.renderProducts();
+    },
+
+    syncActiveCategoryUI() {
+      document.querySelectorAll('.category-pill').forEach(btn => {
+        const active = btn.dataset.id === this.state.selectedCategory;
+        btn.className = active
+          ? 'category-pill whitespace-nowrap rounded-full px-5 py-3 text-sm font-bold transition border bg-brand-primary text-white border-brand-primary shadow-lg'
+          : 'category-pill whitespace-nowrap rounded-full px-5 py-3 text-sm font-bold transition border bg-white text-gray-600 border-gray-200 hover:border-brand-primary hover:text-brand-primary';
+      });
+    },
+
+    filteredProducts() {
+      return Products.filter(product => {
+        const matchesCategory = this.state.selectedCategory === 'todos' || (product.categories || []).includes(this.state.selectedCategory);
+        const haystack = `${product.name} ${product.desc} ${(product.categories || []).join(' ')}`.toLowerCase();
+        const matchesSearch = !this.state.search || haystack.includes(this.state.search);
+        return matchesCategory && matchesSearch;
+      });
+    },
+
+    renderProducts() {
+      let list = this.filteredProducts();
+      list = list
+        .filter(product => (product.status || 'published') === 'published')
+        .sort((a, b) => {
+          const featuredDiff = Number(Boolean(b.featured)) - Number(Boolean(a.featured));
+          if (featuredDiff !== 0) return featuredDiff;
+          const orderDiff = Number(a.order || 0) - Number(b.order || 0);
+          if (orderDiff !== 0) return orderDiff;
+          return String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR');
+        });
+      const grid = document.getElementById('products-grid');
+      const empty = document.getElementById('empty-state');
+      if (!list.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      grid.innerHTML = list.map(product => {
+        const firstCategory = (product.categories || []).find(c => c !== 'todos') || 'todos';
+        const categoryLabel = Categories.find(cat => cat.id === firstCategory)?.label || 'Referência';
+        const firstImage = product.cover || ((product.images && product.images[0]) ? product.images[0] : 'https://i.imgur.com/qa9Fr0D.jpeg');
+        const imageCount = Array.isArray(product.images) ? product.images.length : 0;
+        return `
+          <article id="produto-${product.slug}" data-product-slug="${product.slug}" class="product-card group bg-white rounded-[1.8rem] overflow-hidden border border-gray-100 shadow-soft hover:-translate-y-1 transition duration-300 flex flex-col scroll-mt-32">
+            <button onclick="App.openModal('${product.id}')" class="relative h-72 bg-gray-100 overflow-hidden text-left">
+              <img src="${firstImage}" alt="${product.name}" class="product-image w-full h-full object-cover">
+              ${imageCount > 1 ? `<div class="absolute top-4 right-4 bg-black/70 text-white text-[10px] px-2.5 py-1 rounded-full uppercase tracking-[0.18em] font-bold"><i class='fas fa-images mr-1'></i>${imageCount} fotos</div>` : ''}
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-5 flex items-center gap-2 flex-wrap"><span class="inline-flex bg-white/15 backdrop-blur text-white rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em]">${categoryLabel}</span>${product.featured ? '<span class="inline-flex bg-brand-primary text-white rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em]">Destaque</span>' : ''}</div>
+            </button>
+            <div class="p-5 flex flex-col flex-1">
+              <h3 class="text-xl font-bold text-brand-dark mb-2 leading-tight">${product.name}</h3>
+              <p class="text-sm text-gray-600 leading-relaxed flex-1 mb-5">${product.desc}</p>
+              <div class="rounded-2xl bg-brand-bg border border-[#efe1d7] p-4 mb-4"><p class="text-[11px] uppercase tracking-[0.18em] text-gray-500 font-bold mb-1">${HomeConfig.cardNoticeTitle || 'Vitrine de referência'}</p><p class="text-sm text-brand-dark font-semibold">${HomeConfig.cardNoticeText || 'Disponibilidade, adaptação e valores sob consulta'}</p></div>
+              <div class="grid grid-cols-2 gap-3">
+                <button onclick="App.openModal('${product.id}')" class="inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-brand-bg text-brand-dark border border-gray-200 px-4 py-3 text-xs font-bold uppercase tracking-wide transition"><i class="fas fa-eye"></i> ${HomeConfig.cardDetailsLabel || 'Ver detalhes'}</button>
+                <button onclick="App.askProduct('${product.id}')" class="inline-flex items-center justify-center gap-2 rounded-full bg-brand-primary hover:bg-brand-dark text-white px-4 py-3 text-xs font-bold uppercase tracking-wide transition"><i class="fab fa-whatsapp"></i> ${HomeConfig.cardConsultLabel || 'Consultar disponibilidade'}</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    },
+
+    findProduct(id) { return Products.find(item => String(item.id) === String(id)); },
+    askProduct(id) { const product = this.findProduct(id); if (product) openWhatsAppProduct(product); },
+
+    openModal(id) {
+      const product = this.findProduct(id);
+      if (!product) return;
+      this.state.currentProduct = product;
+      this.state.currentImageIndex = 0;
+      document.getElementById('modal-title').innerText = product.name;
+      document.getElementById('modal-description').innerText = product.desc;
+      const firstCategory = (product.categories || []).find(c => c !== 'todos') || 'todos';
+      document.getElementById('modal-category').innerText = Categories.find(cat => cat.id === firstCategory)?.label || 'Referência';
+      document.getElementById('modal-main-image').src = product.cover || product.images[0];
+      document.getElementById('modal-main-image').alt = product.name;
+      document.getElementById('modal-whatsapp').onclick = () => { openWhatsAppProduct(product); return false; };
+      document.getElementById('modal-thumbs').innerHTML = product.images.map((image, index) => `<button onclick="App.setModalImage(${index})" class="shrink-0 rounded-2xl overflow-hidden border-2 ${index === 0 ? 'border-brand-primary' : 'border-transparent'}"><img src="${image}" alt="${product.name}" class="w-20 h-20 object-cover"></button>`).join('');
+      document.getElementById('product-modal').classList.add('active');
+      history.pushState(null, '', `#produto-${product.slug}`);
+    },
+
+    setModalImage(index) {
+      const product = this.state.currentProduct;
+      if (!product) return;
+      this.state.currentImageIndex = index;
+      document.getElementById('modal-main-image').src = product.images[index];
+      document.getElementById('modal-thumbs').innerHTML = product.images.map((image, i) => `<button onclick="App.setModalImage(${i})" class="shrink-0 rounded-2xl overflow-hidden border-2 ${i === index ? 'border-brand-primary' : 'border-transparent'}"><img src="${image}" alt="${product.name}" class="w-20 h-20 object-cover"></button>`).join('');
+    },
+
+    closeModal() {
+      document.getElementById('product-modal').classList.remove('active');
+      if (window.location.hash.startsWith('#produto-')) history.pushState(null, '', window.location.pathname + window.location.search);
+    },
+
+    getProductLink(product) { return `${(window.location.protocol === 'file:') ? 'https://cabanacriativa.netlify.app/' : `${window.location.origin}${window.location.pathname}`}#produto-${product.slug}`; },
+
+    highlightProductCard(slug) {
+      const card = document.getElementById(`produto-${slug}`);
+      if (!card) return;
+      card.classList.remove('product-card-highlight', 'product-highlight-ring');
+      void card.offsetWidth;
+      card.classList.add('product-card-highlight', 'product-highlight-ring');
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => card.classList.remove('product-card-highlight', 'product-highlight-ring'), 3200);
+    },
+
+    copyProductLink() {
+      const product = this.state.currentProduct;
+      if (!product) return;
+      const link = this.getProductLink(product);
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(link).then(() => alert('Link copiado com sucesso!')); else alert(link);
+    },
+
+    handleHash() {
+      const hash = window.location.hash;
+      if (!hash.startsWith('#produto-')) return;
+      const slug = hash.replace('#produto-', '');
+      const product = Products.find(item => item.slug === slug);
+      if (!product) return;
+      this.state.selectedCategory = 'todos';
+      document.getElementById('category-filter').value = 'todos';
+      this.syncActiveCategoryUI();
+      this.renderProducts();
+      setTimeout(() => { this.highlightProductCard(slug); this.openModal(product.id); }, 180);
+    },
+
+    resetFilters() {
+      this.state.search = '';
+      this.state.selectedCategory = 'todos';
+      document.getElementById('search-input').value = '';
+      document.getElementById('category-filter').value = 'todos';
+      this.syncActiveCategoryUI();
+      this.renderProducts();
+    }
+  };
+
+  window.App = App;
+
+  async function main() {
+    await loadSiteDataFromFirestore();
+    App.init();
+  }
+
+  main();
+</script>
+</body>
+</html>

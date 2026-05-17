@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogos | Cabana Criativa</title>
+  <meta name="description" content="Catálogos online da Cabana Criativa. Navegue por campanhas, veja produtos, monte sua inspiração e gere um PDF de consulta." />
+  <base href="/">
+  <link rel="icon" href="https://i.imgur.com/qa9Fr0D.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandPrimary: '#CD6839',
+            brandBg: '#FDF8F3',
+            brandGreen: '#8C9F80',
+            brandDark: '#333333',
+            brandLight: '#FFF8F0',
+          },
+          fontFamily: {
+            serif: ['Playfair Display', 'serif'],
+            sans: ['Montserrat', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 12px 40px rgba(0,0,0,.08)',
+            glow: '0 22px 70px rgba(205,104,57,.18)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Montserrat', sans-serif; color:#333333; background:#FDF8F3; }
+    h1,h2,h3 { font-family:'Playfair Display', serif; }
+    .glass-nav { background: rgba(255,255,255,.90); backdrop-filter: blur(14px); }
+    .fade-up { animation: fadeUp .65s ease both; }
+    @keyframes fadeUp { from { opacity:0; transform: translateY(18px); } to { opacity:1; transform: translateY(0); } }
+    .no-scrollbar::-webkit-scrollbar { display:none; }
+    .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+    .catalog-cover {
+      width: 100%;
+      height: clamp(250px, 36vw, 390px);
+      object-fit: contain;
+      object-position: center;
+      background: linear-gradient(135deg, #fff8f0, #f4ebe4);
+    }
+    .catalog-card:hover .catalog-cover { transform: scale(1.025); }
+    .catalog-cover { transition: transform .45s ease; }
+    .catalog-card.is-featured {
+      box-shadow: 0 26px 80px rgba(205,104,57,.22);
+      border-color: rgba(205,104,57,.28);
+      animation: featuredPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes featuredPulse {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .catalog-card.is-inactive {
+      opacity: .58;
+      filter: grayscale(.35);
+    }
+    .catalog-products {
+      display: none;
+      border-top: 1px solid rgba(0,0,0,.06);
+      background: linear-gradient(180deg,#fff,#FDF8F3);
+    }
+    .catalog-card.is-open .catalog-products { display: block; }
+    .product-mini-card {
+      border: 1px solid rgba(0,0,0,.06);
+      background: rgba(255,255,255,.92);
+      border-radius: 1.25rem;
+      overflow: hidden;
+    }
+    .product-mini-image {
+      width: 100%;
+      aspect-ratio: 9/16;
+      object-fit: cover;
+      background: #f7ece4;
+      cursor: zoom-in;
+      transition: transform .35s ease;
+    }
+    .product-mini-card:hover .product-mini-image { transform: scale(1.025); }
+    .catalog-products .grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+    @media (min-width: 1024px) { .catalog-products .grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); } }
+    .image-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .image-modal.is-open { display: flex; }
+    .image-modal__backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(20,20,20,.62);
+      backdrop-filter: blur(10px);
+    }
+    .image-modal__dialog {
+      position: relative;
+      max-width: min(92vw, 760px);
+      max-height: 92vh;
+      border-radius: 2rem;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 30px 120px rgba(0,0,0,.38);
+      animation: imagePulse .35s ease both;
+    }
+    @keyframes imagePulse {
+      from { opacity: 0; transform: scale(.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .image-modal__dialog img {
+      display: block;
+      max-width: 100%;
+      max-height: 84vh;
+      object-fit: contain;
+      background: #fdf8f3;
+    }
+    .image-modal__close {
+      position: absolute;
+      right: .8rem;
+      top: .8rem;
+      width: 2.6rem;
+      height: 2.6rem;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255,255,255,.9);
+      font-size: 1.3rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .interest-cart {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 90;
+      width: min(420px, calc(100vw - 2rem));
+    }
+    .interest-cart-panel {
+      display: none;
+      background: #fffaf5;
+      border: 1px solid rgba(0,0,0,.08);
+      border-radius: 1.5rem;
+      box-shadow: 0 24px 80px rgba(0,0,0,.18);
+      overflow: hidden;
+      margin-bottom: .75rem;
+    }
+    .interest-cart.is-open .interest-cart-panel { display: block; }
+    .interest-cart-items {
+      max-height: 45vh;
+      overflow-y: auto;
+    }
+    .interest-cart-toggle {
+      width: 100%;
+      border: 0;
+      border-radius: 999px;
+      background: #CD6839;
+      color: #fff;
+      padding: 1rem 1.25rem;
+      font-weight: 800;
+      box-shadow: 0 18px 50px rgba(205,104,57,.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .65rem;
+    }
+    .qty-btn {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 999px;
+      border: 1px solid rgba(0,0,0,.1);
+      background: #fff;
+      font-weight: 800;
+    }
+    @media (max-width: 640px) {
+      .interest-cart { right: .75rem; left: .75rem; width: auto; }
+    }
+    .print-catalog-body {
+      font-family: Arial, sans-serif;
+      color: #333;
+      padding: 32px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .print-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 16px;
+    }
+    .print-item {
+      border: 1px solid #eee;
+      border-radius: 16px;
+      padding: 14px;
+      break-inside: avoid;
+    }
+    .print-item img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 12px;
+      background: #f7ece4;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen antialiased overflow-x-hidden">
+  <nav class="fixed top-0 left-0 w-full z-40 glass-nav border-b border-white/70 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="h-20 flex items-center justify-between gap-4">
+        <a href="/" class="flex items-center gap-3">
+          <img src="https://i.imgur.com/qa9Fr0D.jpeg" alt="Cabana Criativa" class="h-12 w-12 rounded-full border-2 border-brandPrimary object-cover p-0.5 bg-white">
+          <div class="leading-none">
+            <p class="font-serif font-bold text-xl text-brandPrimary tracking-wide">CABANA</p>
+            <p class="text-[10px] uppercase tracking-[0.22em] text-brandGreen font-semibold">Criativa Atelier</p>
+          </div>
+        </a>
+
+        <div class="hidden md:flex items-center gap-3">
+          <a href="/" id="top-site-link" class="inline-flex items-center gap-2 rounded-full border border-brandPrimary/30 text-brandPrimary hover:bg-brandPrimary hover:text-white transition px-5 py-2.5 text-xs font-bold uppercase tracking-wide">
+            <i class="fas fa-arrow-left"></i> Voltar ao site
+          </a>
+          <a href="#" id="top-whatsapp-link" target="_blank" class="inline-flex items-center gap-2 rounded-full bg-brandPrimary hover:bg-brandDark text-white transition px-5 py-2.5 text-xs font-bold uppercase tracking-wide shadow-soft">
+            <i class="fab fa-whatsapp"></i> WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="pt-24">
+    <section class="relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-br from-white via-brandBg to-[#f4ebe4]"></div>
+      <div class="absolute -top-32 -right-32 w-[34rem] h-[34rem] rounded-full bg-brandPrimary/10 blur-3xl"></div>
+      <div class="absolute top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-brandGreen/10 blur-3xl"></div>
+      <div class="absolute right-10 top-28 hidden lg:block text-brandPrimary/20 text-8xl"><i class="fas fa-book-open"></i></div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+        <div class="grid lg:grid-cols-[1.15fr,.85fr] gap-10 items-center">
+          <div class="fade-up">
+            <span class="inline-flex items-center gap-2 bg-brandGreen/10 text-brandGreen rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.22em] mb-5">
+              <i class="fas fa-sparkles"></i> Central oficial
+            </span>
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-brandDark leading-tight mb-5">
+              Catálogos da <span class="text-brandPrimary italic">Cabana Criativa</span>
+            </h1>
+            <p class="text-base sm:text-lg text-black/65 leading-relaxed max-w-2xl mb-8">
+              Navegue por catálogos vivos, veja itens disponíveis, consulte produtos por campanha e gere um PDF de referência a partir do próprio catálogo online.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <a href="#catalogos" class="inline-flex items-center justify-center gap-2 bg-brandPrimary hover:bg-brandDark text-white transition rounded-full px-7 py-4 text-sm font-bold uppercase tracking-wide shadow-lg">
+                <i class="fas fa-layer-group"></i> <span>Ver catálogos online</span>
+              </a>
+              <a href="#" id="hero-whatsapp-link" target="_blank" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-brandLight text-brandDark transition rounded-full px-7 py-4 text-sm font-bold uppercase tracking-wide border border-black/10">
+                <i class="fab fa-whatsapp text-green-600"></i> <span>Chamar no WhatsApp</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="fade-up">
+            <div class="bg-white rounded-[2rem] p-5 md:p-6 shadow-glow border border-white/80">
+              <div class="rounded-[1.6rem] bg-brandBg p-6 border border-black/5">
+                <p class="text-xs uppercase tracking-[0.22em] text-brandGreen font-bold mb-4">Campanhas o ano inteiro</p>
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                  <div class="rounded-2xl bg-white p-4 border border-black/5"><i class="fas fa-school text-brandPrimary mb-2"></i><p class="font-bold">Volta às aulas</p></div>
+                  <div class="rounded-2xl bg-white p-4 border border-black/5"><i class="fas fa-heart text-brandPrimary mb-2"></i><p class="font-bold">Dia das Mães</p></div>
+                  <div class="rounded-2xl bg-white p-4 border border-black/5"><i class="fas fa-gift text-brandPrimary mb-2"></i><p class="font-bold">Festas</p></div>
+                  <div class="rounded-2xl bg-white p-4 border border-black/5"><i class="fas fa-star text-brandPrimary mb-2"></i><p class="font-bold">Sazonais</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalogos" class="py-12 md:py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-8">
+          <div>
+            <span class="inline-flex items-center gap-2 text-brandGreen bg-brandGreen/10 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] mb-4">
+              <i class="fas fa-book-open"></i> Escolha sua campanha
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-bold text-brandDark mb-3">Catálogos disponíveis</h2>
+            <p class="text-black/60 max-w-2xl">Use a busca ou filtre por campanha. Os catálogos publicados no painel aparecem aqui automaticamente.</p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-black/5 p-3 shadow-soft w-full lg:w-auto">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <div class="relative">
+                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-black/35 text-sm"></i>
+                <input id="search-input" type="text" placeholder="Buscar catálogo..." class="w-full sm:w-72 pl-11 pr-4 py-3 rounded-xl bg-brandBg border border-transparent focus:border-brandPrimary outline-none text-sm">
+              </div>
+              <div class="relative">
+                <select id="category-filter" class="w-full sm:w-56 appearance-none pl-4 pr-10 py-3 rounded-xl bg-brandBg border border-transparent focus:border-brandPrimary outline-none text-sm">
+                  <option value="todos">Todas as campanhas</option>
+                </select>
+                <i class="fas fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-black/35 text-xs pointer-events-none"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="category-pills" class="flex gap-3 overflow-x-auto no-scrollbar pb-2 mb-8"></div>
+
+        <div id="loading-state" class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+          <div class="rounded-[2rem] bg-white p-5 shadow-soft animate-pulse h-[440px]"></div>
+          <div class="rounded-[2rem] bg-white p-5 shadow-soft animate-pulse h-[440px] hidden md:block"></div>
+          <div class="rounded-[2rem] bg-white p-5 shadow-soft animate-pulse h-[440px] hidden lg:block"></div>
+        </div>
+
+        <div id="catalog-grid" class="hidden grid md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+
+        <div id="empty-state" class="hidden bg-white rounded-[2rem] border border-dashed border-black/15 p-10 text-center shadow-soft">
+          <i class="fas fa-box-open text-4xl text-brandPrimary mb-4"></i>
+          <h3 class="text-2xl font-bold text-brandDark mb-2">Nenhum catálogo encontrado</h3>
+          <p class="text-black/60 mb-5">Tente limpar a busca ou selecionar outra campanha.</p>
+          <button id="clear-filters-btn" class="inline-flex items-center gap-2 rounded-full bg-brandPrimary text-white px-6 py-3 text-sm font-bold uppercase tracking-wide">
+            <i class="fas fa-rotate-left"></i> Limpar filtros
+          </button>
+        </div>
+
+        <div id="error-state" class="hidden bg-red-50 text-red-700 rounded-[2rem] border border-red-100 p-7 shadow-soft">
+          <p class="font-bold mb-1">Não foi possível carregar os catálogos.</p>
+          <p class="text-sm">Confira a conexão, as regras do Firestore ou o caminho do Firebase.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-12 md:py-16 bg-white border-y border-black/5">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-[1.1fr,.9fr] gap-8 items-center rounded-[2rem] bg-gradient-to-br from-brandDark via-[#3f352f] to-brandPrimary p-7 md:p-10 shadow-2xl overflow-hidden relative">
+          <div class="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-white/10 blur-3xl"></div>
+          <div class="relative text-white">
+            <span class="inline-flex items-center gap-2 bg-white/10 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] mb-5">
+              <i class="fas fa-message"></i> Atendimento consultivo
+            </span>
+            <h2 class="text-3xl sm:text-4xl font-bold mb-4">Gostou de algum catálogo?</h2>
+            <p class="text-white/80 leading-relaxed max-w-2xl">Envie o nome do catálogo, o modelo desejado, quantidade e prazo. Assim conseguimos orientar com mais precisão sobre personalização, acabamento e valor.</p>
+          </div>
+          <div class="relative bg-white rounded-[1.8rem] p-6 shadow-2xl">
+            <h3 class="text-2xl font-bold text-brandDark mb-4">Caminho rápido</h3>
+            <div class="grid gap-3">
+              <a href="#" id="bottom-whatsapp-link" target="_blank" class="inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white rounded-full px-6 py-4 text-sm font-bold uppercase tracking-wide transition">
+                <i class="fab fa-whatsapp"></i> Falar no WhatsApp
+              </a>
+              <a href="/" class="inline-flex items-center justify-center gap-2 bg-brandBg hover:bg-brandLight text-brandDark rounded-full px-6 py-4 text-sm font-bold uppercase tracking-wide transition border border-black/5">
+                <i class="fas fa-house"></i> Voltar para o site
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="interest-cart" class="interest-cart">
+    <div class="interest-cart-panel">
+      <div class="p-4 border-b border-black/5 flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-[0.18em] text-brandGreen font-bold">Sacola de interesse</p>
+          <h3 class="font-serif text-2xl font-bold text-brandDark">Itens selecionados</h3>
+        </div>
+        <button id="clear-interest-cart" type="button" class="text-xs font-bold text-red-600">Limpar</button>
+      </div>
+      <div id="interest-cart-items" class="interest-cart-items p-4 space-y-3"></div>
+      <div class="p-4 border-t border-black/5 bg-white">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm text-black/55">Total estimado</span>
+          <strong id="interest-cart-total" class="text-brandPrimary text-xl">R$ 0,00</strong>
+        </div>
+        <a id="send-interest-cart" href="#" target="_blank" class="flex items-center justify-center rounded-full bg-brandPrimary text-white px-5 py-3 font-bold uppercase tracking-wide text-sm">
+          <i class="fab fa-whatsapp mr-2"></i> Enviar interesse
+        </a>
+      </div>
+    </div>
+    <button id="interest-cart-toggle" type="button" class="interest-cart-toggle">
+      <i class="fas fa-shopping-bag"></i>
+      <span>Sacola</span>
+      <strong id="interest-cart-count">0</strong>
+    </button>
+  </div>
+
+  <div id="catalog-image-modal" class="image-modal" aria-hidden="true">
+    <div class="image-modal__backdrop" data-close-image-modal></div>
+    <div class="image-modal__dialog">
+      <button class="image-modal__close" type="button" data-close-image-modal>×</button>
+      <img id="catalog-image-modal-img" src="" alt="Imagem do catálogo">
+    </div>
+  </div>
+
+  <footer class="bg-brandBg py-10 text-center">
+    <img src="https://i.imgur.com/qa9Fr0D.jpeg" alt="Cabana Criativa" class="w-16 h-16 rounded-full mx-auto mb-4 border-2 border-brandPrimary object-cover p-0.5 bg-white">
+    <p class="font-serif text-2xl font-bold text-brandDark mb-1">Cabana Criativa</p>
+    <p class="text-sm text-black/55">Personalizados criativos para datas especiais, festas e lembranças.</p>
+  </footer>
+
+<script type="module">
+  import { collection, getDocs, getDoc, doc, query, orderBy } from 'https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js';
+  import { db } from '/firebase-config.js';
+
+  const DEFAULTS = {
+    whatsapp: '5581987995009',
+    siteUrl: 'https://cabanacriativa.com.br',
+    defaultMsg: 'Olá! Vim pela central de catálogos da Cabana Criativa e quero mais informações.',
+    mainButtonText: 'Ver catálogos online',
+    mainButtonLink: '#catalogos',
+    backButtonText: 'Voltar ao site',
+    backButtonLink: '/',
+    whatsappButtonText: 'WhatsApp',
+    whatsappLink: '',
+    itemWhatsappMessage: 'Olá! Tenho interesse neste item do catálogo {catalogo}.\n\n*Item:* {item}\n{descricao}\n{valor}\n\nVer item no catálogo:\n{link}\n\nPode me informar disponibilidade e orçamento?'
+  };
+
+  let Config = { ...DEFAULTS };
+  let Catalogs = [];
+  let InterestCart = [];
+  let state = { search: '', category: 'todos', openCatalog: null };
+
+  const els = {
+    grid: document.getElementById('catalog-grid'),
+    loading: document.getElementById('loading-state'),
+    empty: document.getElementById('empty-state'),
+    error: document.getElementById('error-state'),
+    search: document.getElementById('search-input'),
+    filter: document.getElementById('category-filter'),
+    pills: document.getElementById('category-pills'),
+  };
+
+  function slugify(value) {
+    return String(value || '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+  }
+
+  function normalizeUrl(value, fallback = '') {
+    const raw = String(value || '').trim();
+    if (!raw) return fallback;
+    if (/i\.imgur\.com\/[A-Za-z0-9]+$/i.test(raw)) return `${raw}.jpg`;
+    if (/imgur\.com\/[A-Za-z0-9]+$/i.test(raw) && !raw.includes('i.imgur.com')) {
+      const id = raw.split('/').pop();
+      return `https://i.imgur.com/${id}.jpg`;
+    }
+    return raw;
+  }
+
+  function getWhatsappLink(message = '') {
+    const text = message || Config.whatsappMessage || Config.defaultMsg || DEFAULTS.defaultMsg;
+    const manual = String(Config.whatsappLink || '').trim();
+    if (manual && /^https?:\/\//i.test(manual)) {
+      const separator = manual.includes('?') ? '&' : '?';
+      return `${manual}${separator}text=${encodeURIComponent(text)}`;
+    }
+    const phone = String(Config.whatsapp || DEFAULTS.whatsapp).replace(/\D+/g, '');
+    return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`;
+  }
+
+  function applyGlobalLinks() {
+    const globalWhatsapp = getWhatsappLink(Config.whatsappMessage || Config.defaultMsg || DEFAULTS.defaultMsg);
+
+    const topWhatsapp = document.getElementById('top-whatsapp-link');
+    const heroWhatsapp = document.getElementById('hero-whatsapp-link');
+    const bottomWhatsapp = document.getElementById('bottom-whatsapp-link');
+    [topWhatsapp, heroWhatsapp, bottomWhatsapp].forEach(el => {
+      if (el) {
+        el.href = globalWhatsapp;
+        const label = el.querySelector('span') || el;
+        if (Config.whatsappButtonText && label) label.textContent = Config.whatsappButtonText;
+      }
+    });
+
+    const siteLink = document.getElementById('top-site-link');
+    if (siteLink) {
+      siteLink.href = Config.backButtonLink || Config.siteUrl || '/';
+      const label = siteLink.querySelector('span') || siteLink;
+      if (Config.backButtonText && label) label.textContent = Config.backButtonText;
+    }
+
+    const heroMain = document.querySelector('a[href="#catalogos"]');
+    if (heroMain) {
+      heroMain.href = Config.mainButtonLink || '#catalogos';
+      const label = heroMain.querySelector('span') || heroMain;
+      if (Config.mainButtonText && label) label.textContent = Config.mainButtonText;
+    }
+  }
+
+  async function loadSettings() {
+    try {
+      const pageSnap = await getDoc(doc(db, 'settings', 'catalogPage'));
+      if (pageSnap.exists()) Config = { ...Config, ...pageSnap.data() };
+      else {
+        const siteSnap = await getDoc(doc(db, 'settings', 'site'));
+        if (siteSnap.exists()) Config = { ...Config, ...siteSnap.data() };
+      }
+    } catch (error) {
+      console.warn('Configurações globais não carregadas:', error);
+    }
+    applyGlobalLinks();
+  }
+
+  function normalizeCatalog(docSnap) {
+    const data = docSnap.data() || {};
+    const nome = data.nome || data.titulo || data.name || 'Catálogo sem nome';
+    const categoria = data.categoria || data.campanha || data.category || 'Geral';
+    const pdf = data.pdf || data.linkPdf || data.url || data.arquivoPdf || '';
+    const imagem = data.imagem || data.capa || data.image || data.cover || 'https://i.imgur.com/qa9Fr0D.jpeg';
+    const rawStatus = data.status || 'published';
+    const status = rawStatus === 'active' ? 'published' : rawStatus;
+    return {
+      id: docSnap.id,
+      nome,
+      slug: data.slug || slugify(nome || docSnap.id),
+      descricao: data.descricao || data.desc || data.description || '',
+      categoria,
+      categoriaSlug: slugify(categoria || 'geral'),
+      botaoTexto: data.botaoTexto || data.buttonText || 'Ver catálogo',
+      pdf: normalizeUrl(pdf, ''),
+      imagem: normalizeUrl(imagem, 'https://i.imgur.com/qa9Fr0D.jpeg'),
+      msgWhatsapp: data.msgWhatsapp || data.whatsappMsg || data.whatsappTexto || `Olá! Gostei do catálogo ${nome} e quero consultar disponibilidade, personalização e valor.`,
+      status,
+      order: Number(data.order ?? data.ordem ?? 0),
+      featured: Boolean(data.featured || data.destaque),
+      pages: Array.isArray(data.pages) ? data.pages : (Array.isArray(data.paginas) ? data.paginas : []),
+    };
+  }
+
+  function normalizeProduct(docSnap) {
+    const data = docSnap.data() || {};
+    const nome = data.nome || data.name || data.titulo || 'Produto sem nome';
+    const categoria = data.categoria || data.category || (Array.isArray(data.categories) ? data.categories[0] : '') || 'Geral';
+    const images = Array.isArray(data.images) ? data.images : [];
+    const imagem = data.imagem || data.image || data.cover || data.capa || images[0] || 'https://i.imgur.com/qa9Fr0D.jpeg';
+    return {
+      id: docSnap.id,
+      nome,
+      slug: data.slug || slugify(nome || docSnap.id),
+      descricao: data.desc || data.descricao || data.description || '',
+      categoria,
+      categoriaSlug: slugify(categoria || 'geral'),
+      imagem: normalizeUrl(imagem, 'https://i.imgur.com/qa9Fr0D.jpeg'),
+      price: Number(data.preco || data.price || data.valor || data.basePrice || data.precoBase || 0),
+      status: data.status || 'published',
+      featured: Boolean(data.featured || data.destaque),
+      catalogoId: data.catalogoId || data.catalogId || '',
+      catalogoSlug: data.catalogoSlug || data.catalogSlug || '',
+      catalogos: Array.isArray(data.catalogos) ? data.catalogos : [],
+      categories: Array.isArray(data.categories) ? data.categories : [],
+      raw: data,
+    };
+  }
+
+  function productBelongsToCatalog(product, catalog) {
+    const catalogKeys = [catalog.id, catalog.slug, catalog.nome, catalog.categoria, catalog.categoriaSlug]
+      .filter(Boolean)
+      .map(value => String(value).toLowerCase());
+
+    const productKeys = [
+      product.catalogoId,
+      product.catalogoSlug,
+      product.categoria,
+      product.categoriaSlug,
+      ...(product.catalogos || []),
+      ...(product.categories || []),
+    ].filter(Boolean).map(value => String(value).toLowerCase());
+
+    return productKeys.some(key => catalogKeys.includes(key) || catalogKeys.includes(slugify(key)));
+  }
+
+  function getManualCatalogPages(catalog) {
+    return (Array.isArray(catalog.pages) ? catalog.pages : [])
+      .filter(page => (page.status || 'active') === 'active')
+      .sort((a,b) => Number(a.order || 0) - Number(b.order || 0))
+      .map((page, index) => ({
+        id: `${catalog.id}-page-${index}`,
+        slug: page.slug || slugify(page.title || page.titulo || `pagina-${index + 1}`),
+        nome: page.title || page.titulo || `Página ${index + 1}`,
+        descricao: page.description || page.descricao || '',
+        imagem: normalizeUrl(page.image || page.imagem || catalog.imagem, catalog.imagem),
+        price: Number(page.price || page.preco || 0),
+        status: page.status || 'active',
+        featured: false,
+      }));
+  }
+
+  function getCatalogProducts(catalog) {
+    return getManualCatalogPages(catalog);
+  }
+
+
+
+  async function loadCatalogs() {
+    await loadSettings();
+    try {
+      let snap;
+      try {
+        snap = await getDocs(query(collection(db, 'catalogos'), orderBy('order', 'asc')));
+      } catch {
+        snap = await getDocs(collection(db, 'catalogos'));
+      }
+
+      Catalogs = [];
+      snap.forEach(docSnap => Catalogs.push(normalizeCatalog(docSnap)));
+      Catalogs = Catalogs
+        .filter(c => !['hidden', 'deleted'].includes(String(c.status || '').toLowerCase()))
+        .sort((a,b) => Number(b.featured) - Number(a.featured) || Number(a.order) - Number(b.order) || a.nome.localeCompare(b.nome, 'pt-BR'));
+      renderFilters();
+      renderCatalogs();
+      openCatalogFromHash();
+    } catch (error) {
+      console.error('Erro ao carregar catálogos:', error);
+      els.loading.classList.add('hidden');
+      els.error.classList.remove('hidden');
+    }
+  }
+
+
+  function getCategories() {
+    const map = new Map();
+    Catalogs.forEach(c => map.set(c.categoriaSlug, c.categoria));
+    return [{ id: 'todos', label: 'Todos' }, ...Array.from(map.entries()).map(([id,label]) => ({ id, label }))];
+  }
+
+  function renderFilters() {
+    const categories = getCategories();
+    els.filter.innerHTML = categories.map(cat => `<option value="${cat.id}">${cat.label}</option>`).join('');
+    els.pills.innerHTML = categories.map(cat => `
+      <button type="button" data-id="${cat.id}" class="category-pill whitespace-nowrap rounded-full px-5 py-3 text-sm font-bold transition border">
+        ${cat.label}
+      </button>
+    `).join('');
+    els.pills.querySelectorAll('.category-pill').forEach(btn => btn.addEventListener('click', () => {
+      state.category = btn.dataset.id;
+      els.filter.value = state.category;
+      syncPills();
+      renderCatalogs();
+    }));
+    syncPills();
+  }
+
+  function syncPills() {
+    document.querySelectorAll('.category-pill').forEach(btn => {
+      const active = btn.dataset.id === state.category;
+      btn.className = active
+        ? 'category-pill whitespace-nowrap rounded-full px-5 py-3 text-sm font-bold transition border bg-brandPrimary text-white border-brandPrimary shadow-lg'
+        : 'category-pill whitespace-nowrap rounded-full px-5 py-3 text-sm font-bold transition border bg-white text-black/60 border-black/10 hover:border-brandPrimary hover:text-brandPrimary';
+    });
+  }
+
+  function filteredCatalogs() {
+    const term = state.search.toLowerCase().trim();
+    return Catalogs.filter(c => {
+      const matchesCategory = state.category === 'todos' || c.categoriaSlug === state.category;
+      const haystack = `${c.nome} ${c.descricao} ${c.categoria}`.toLowerCase();
+      const matchesSearch = !term || haystack.includes(term);
+      return matchesCategory && matchesSearch;
+    });
+  }
+
+
+  function formatMoney(value = 0) {
+    const number = Number(value || 0);
+    if (!number) return 'Sob consulta';
+    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(number);
+  }
+
+  function isInactiveCatalog(catalog) {
+    return ['inactive', 'inativo', 'archived', 'encerrado', 'paused'].includes(String(catalog.status || '').toLowerCase());
+  }
+
+  function getCatalogItemUrl(catalog, product) {
+    const base = `${window.location.origin}${window.location.pathname}`;
+    const catalogSlug = catalog.slug || catalog.id;
+    const itemSlug = product.slug || slugify(product.nome || product.id);
+    return `${base}#catalogo=${encodeURIComponent(catalogSlug)}&item=${encodeURIComponent(itemSlug)}`;
+  }
+
+  function applyTemplate(template = '', values = {}) {
+    return String(template || '').replace(/\{([a-zA-Z0-9_]+)\}/g, (match, key) => (
+      Object.prototype.hasOwnProperty.call(values, key) ? values[key] : ''
+    ));
+  }
+
+  function getItemWhatsappLink(catalog, product) {
+    const itemUrl = getCatalogItemUrl(catalog, product);
+    const template = Config.itemWhatsappMessage || DEFAULTS.itemWhatsappMessage;
+    const msg = applyTemplate(template, {
+      catalogo: catalog.nome,
+      item: product.nome,
+      descricao: product.descricao ? `*Descrição:* ${product.descricao}` : '',
+      valor: product.price ? `*Valor exibido:* ${formatMoney(product.price)}` : '',
+      link: itemUrl,
+    }).replace(/\n{3,}/g, '\n\n').trim();
+
+    return getWhatsappLink(msg);
+  }
+
+  function openImageModal(src = '', alt = 'Imagem do catálogo') {
+    const modal = document.getElementById('catalog-image-modal');
+    const img = document.getElementById('catalog-image-modal-img');
+    if (!modal || !img) return;
+    img.src = normalizeUrl(src, 'https://i.imgur.com/qa9Fr0D.jpeg');
+    img.alt = alt;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeImageModal() {
+    const modal = document.getElementById('catalog-image-modal');
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  function getCartItemKey(catalog, product) {
+    return `${catalog.id}::${product.id || product.slug || slugify(product.nome)}`;
+  }
+
+  function saveInterestCart() {
+    try {
+      localStorage.setItem('cabanaCatalogInterestCart', JSON.stringify(InterestCart));
+    } catch (_) {}
+  }
+
+  function loadInterestCart() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('cabanaCatalogInterestCart') || '[]');
+      InterestCart = Array.isArray(saved) ? saved : [];
+    } catch (_) {
+      InterestCart = [];
+    }
+    renderInterestCart();
+  }
+
+  function addToInterestCart(catalog, product) {
+    const key = getCartItemKey(catalog, product);
+    const existing = InterestCart.find(item => item.key === key);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      InterestCart.push({
+        key,
+        catalogId: catalog.id,
+        catalogName: catalog.nome,
+        itemName: product.nome,
+        description: product.descricao || '',
+        price: Number(product.price || 0),
+        image: product.imagem || '',
+        link: getCatalogItemUrl(catalog, product),
+        qty: 1,
+      });
+    }
+    saveInterestCart();
+    renderInterestCart(true);
+  }
+
+  function updateCartQty(key, delta) {
+    InterestCart = InterestCart.map(item => item.key === key ? { ...item, qty: Math.max(1, Number(item.qty || 1) + delta) } : item);
+    saveInterestCart();
+    renderInterestCart();
+  }
+
+  function removeCartItem(key) {
+    InterestCart = InterestCart.filter(item => item.key !== key);
+    saveInterestCart();
+    renderInterestCart();
+  }
+
+  function clearInterestCart() {
+    InterestCart = [];
+    saveInterestCart();
+    renderInterestCart();
+  }
+
+  function getCartTotal() {
+    return InterestCart.reduce((sum, item) => sum + (Number(item.price || 0) * Number(item.qty || 1)), 0);
+  }
+
+  function buildCartWhatsappMessage() {
+    const lines = [
+      'Olá! Montei uma sacola de interesse pelo catálogo online.',
+      '',
+      '*Itens selecionados:*',
+      ...InterestCart.map((item, index) => {
+        const subtotal = Number(item.price || 0) * Number(item.qty || 1);
+        return [
+          `${index + 1}. *${item.itemName}*`,
+          `Quantidade: ${item.qty}`,
+          item.description ? `Descrição: ${item.description}` : '',
+          item.price ? `Valor exibido: ${formatMoney(item.price)} | Subtotal: ${formatMoney(subtotal)}` : '',
+          `Link: ${item.link}`,
+        ].filter(Boolean).join('\n');
+      }),
+      '',
+      `*Total estimado:* ${formatMoney(getCartTotal())}`,
+      '',
+      'Pode me informar disponibilidade, personalização e orçamento final?'
+    ];
+    return lines.join('\n');
+  }
+
+  function renderInterestCart(open = false) {
+    const cart = document.getElementById('interest-cart');
+    const itemsEl = document.getElementById('interest-cart-items');
+    const countEl = document.getElementById('interest-cart-count');
+    const totalEl = document.getElementById('interest-cart-total');
+    const sendEl = document.getElementById('send-interest-cart');
+    if (!cart || !itemsEl || !countEl || !totalEl || !sendEl) return;
+
+    const count = InterestCart.reduce((sum, item) => sum + Number(item.qty || 1), 0);
+    countEl.textContent = String(count);
+    totalEl.textContent = formatMoney(getCartTotal());
+
+    if (open && InterestCart.length) cart.classList.add('is-open');
+
+    itemsEl.innerHTML = InterestCart.length ? InterestCart.map(item => `
+      <article class="rounded-2xl bg-white border border-black/10 p-3">
+        <div class="flex gap-3">
+          <img src="${item.image || 'https://i.imgur.com/qa9Fr0D.jpeg'}" class="w-16 h-24 object-cover rounded-xl bg-brandBg" alt="${item.itemName}">
+          <div class="min-w-0 flex-1">
+            <p class="font-bold text-sm text-brandDark leading-tight">${item.itemName}</p>
+            <p class="text-xs text-black/45 mt-1 line-clamp-2">${item.catalogName}</p>
+            <strong class="text-brandPrimary text-sm block mt-2">${formatMoney(item.price || 0)}</strong>
+            <div class="flex items-center justify-between gap-2 mt-2">
+              <div class="flex items-center gap-2">
+                <button type="button" class="qty-btn" data-cart-dec="${item.key}">−</button>
+                <span class="font-bold text-sm">${item.qty}</span>
+                <button type="button" class="qty-btn" data-cart-inc="${item.key}">+</button>
+              </div>
+              <button type="button" class="text-xs font-bold text-red-600" data-cart-remove="${item.key}">Remover</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    `).join('') : '<p class="text-sm text-black/45 p-4 text-center">Nenhum item selecionado ainda.</p>';
+
+    sendEl.href = InterestCart.length ? getWhatsappLink(buildCartWhatsappMessage()) : '#';
+    sendEl.classList.toggle('pointer-events-none', !InterestCart.length);
+    sendEl.classList.toggle('opacity-50', !InterestCart.length);
+  }
+
+  function renderCatalogProducts(catalog) {
+    const products = getCatalogProducts(catalog);
+    const inactive = isInactiveCatalog(catalog);
+
+    if (!products.length) {
+      return `
+        <div class="catalog-products p-6">
+          <div class="rounded-3xl bg-white border border-black/5 p-5 text-sm text-black/55">
+            Este catálogo ainda não possui itens vinculados no painel. Você pode usar o botão de WhatsApp para consultar disponibilidade.
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="catalog-products p-6">
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <div>
+            <p class="text-xs uppercase tracking-[0.22em] text-brandGreen font-bold">Catálogo online</p>
+            <h4 class="font-serif text-3xl font-bold">${products.length} item(ns) para consulta</h4>
+          </div>
+          ${inactive ? '<span class="rounded-full bg-black/5 text-black/45 px-4 py-2 text-xs font-bold uppercase tracking-wide">Encerrado</span>' : ''}
+        </div>
+
+        <div class="grid gap-5">
+          ${products.map(product => `
+            <article class="product-mini-card" id="item-${product.slug || slugify(product.nome)}">
+              <button type="button" class="block w-full text-left" data-open-image="${product.imagem}" data-image-alt="${product.nome}">
+                <img src="${product.imagem}" alt="${product.nome}" class="product-mini-image" loading="lazy" onerror="this.src='https://i.imgur.com/qa9Fr0D.jpeg'">
+              </button>
+              <div class="p-4">
+                <p class="font-bold text-brandDark leading-tight text-lg">${product.nome}</p>
+                <p class="text-sm text-black/55 mt-2 line-clamp-3">${product.descricao || 'Item disponível para personalização e consulta.'}</p>
+                <div class="mt-4">
+                  <strong class="text-brandPrimary text-xl">${formatMoney(product.price)}</strong>
+                </div>
+                <div class="grid gap-2 mt-4">
+                  <button type="button" data-add-interest="${catalog.id}" data-product-id="${product.id}" class="inline-flex items-center justify-center rounded-full bg-brandPrimary text-white px-4 py-3 text-xs font-bold uppercase tracking-wide ${inactive ? 'pointer-events-none opacity-50' : ''}">
+                    <i class="fas fa-shopping-bag mr-2"></i> Adicionar à sacola
+                  </button>
+                  <a href="${getItemWhatsappLink(catalog, product)}" target="_blank" class="inline-flex items-center justify-center rounded-full bg-white border border-black/10 px-4 py-3 text-xs font-bold uppercase tracking-wide ${inactive ? 'pointer-events-none opacity-50' : ''}">
+                    <i class="fab fa-whatsapp mr-2 text-green-600"></i> Perguntar deste item
+                  </a>
+                  <button type="button" data-copy-item-link="${getCatalogItemUrl(catalog, product)}" class="inline-flex items-center justify-center rounded-full bg-white border border-black/10 px-4 py-3 text-xs font-bold uppercase tracking-wide">
+                    <i class="fas fa-link mr-2 text-brandPrimary"></i> Copiar link
+                  </button>
+                </div>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function buildCatalogPdfHtml(catalog) {
+    const products = getCatalogProducts(catalog);
+    const rows = products.length
+      ? products.map((product, index) => `
+        <article class="print-item">
+          <a href="${getCatalogItemUrl(catalog, product)}" target="_blank">
+            <img src="${product.imagem}" alt="${product.nome}">
+          </a>
+          <div class="print-item-content">
+            <span class="print-number">${String(index + 1).padStart(2, '0')}</span>
+            <h3>${product.nome}</h3>
+            <p>${product.descricao || 'Item disponível para consulta.'}</p>
+            <strong>${formatMoney(product.price)}</strong>
+            <a class="print-link" href="${getCatalogItemUrl(catalog, product)}" target="_blank">Abrir item online</a>
+          </div>
+        </article>
+      `).join('')
+      : `<p style="color:#666;">Este catálogo não possui itens vinculados no momento.</p>`;
+
+    return `
+      <!DOCTYPE html>
+      <html lang="pt-BR">
+      <head>
+        <meta charset="UTF-8">
+        <title>${catalog.nome}</title>
+        <style>
+          @page { size: A4; margin: 12mm; }
+          * { box-sizing: border-box; }
+          body { margin:0; background:#f7f1eb; color:#333; font-family: Arial, sans-serif; }
+          .print-catalog-body { width: 210mm; min-height: 297mm; margin: 0 auto; background:#fffaf5; padding: 14mm; }
+          .print-header { display:flex; gap:18px; align-items:center; border-bottom:3px solid #CD6839; padding-bottom:14px; margin-bottom:18px; }
+          .print-header img { width:42mm; height:42mm; object-fit:contain; border-radius:18px; background:#fff; border:1px solid #eadbd0; }
+          .eyebrow { margin:0 0 6px; font-size:9px; letter-spacing:.24em; text-transform:uppercase; color:#8C9F80; font-weight:bold; }
+          h1 { margin:0 0 8px; font-size:28px; line-height:1.05; }
+          .desc { margin:0; color:#6a5d55; line-height:1.5; font-size:12px; }
+          .print-grid { display:grid; grid-template-columns: repeat(2, 1fr); gap:12px; }
+          .print-item { background:#fff; border:1px solid #eadbd0; border-radius:18px; overflow:hidden; break-inside: avoid; page-break-inside: avoid; box-shadow:0 8px 20px rgba(0,0,0,.04); }
+          .print-item img { width:100%; aspect-ratio:9/16; object-fit:cover; background:#f7ece4; display:block; }
+          .print-item-content { padding:12px; }
+          .print-number { display:inline-flex; margin-bottom:6px; color:#CD6839; font-weight:800; font-size:10px; letter-spacing:.18em; }
+          .print-item h3 { margin:0 0 6px; font-size:15px; line-height:1.2; }
+          .print-item p { margin:0 0 9px; color:#6a5d55; font-size:11px; line-height:1.4; }
+          .print-item strong { color:#CD6839; font-size:16px; display:block; margin-bottom:8px; }
+          .print-link { color:#333; font-size:10px; text-decoration:none; border-bottom:1px solid #CD6839; }
+          .print-footer { margin-top:18px; padding:14px; border-radius:16px; background:#fff; border:1px solid #eadbd0; color:#6a5d55; font-size:12px; line-height:1.5; }
+          .no-print { position:fixed; right:22px; bottom:22px; border:0; background:#CD6839; color:#fff; border-radius:999px; padding:14px 22px; font-weight:bold; cursor:pointer; box-shadow:0 16px 32px rgba(205,104,57,.25); }
+          @media print {
+            body { background:#fff; }
+            .print-catalog-body { width:auto; min-height:auto; margin:0; padding:0; background:#fff; }
+            .no-print { display:none!important; }
+          }
+        </style>
+      </head>
+      <body>
+        <main class="print-catalog-body">
+          <header class="print-header">
+            <img src="${catalog.imagem}" alt="${catalog.nome}">
+            <div>
+              <p class="eyebrow">Catálogo Premium Cabana Criativa</p>
+              <h1>${catalog.nome}</h1>
+              <p class="desc">${catalog.descricao || 'Catálogo online gerado para consulta.'}</p>
+            </div>
+          </header>
+
+          <section class="print-grid">
+            ${rows}
+          </section>
+
+          <div class="print-footer">
+            <strong>Consulta e orçamento:</strong><br>
+            Valores podem variar conforme quantidade, personalização, prazo e disponibilidade de materiais. Clique nas imagens ou links para abrir o item online.
+          </div>
+
+          <button class="no-print" onclick="window.print()">Imprimir / Salvar PDF</button>
+        </main>
+      </body>
+      </html>
+    `;
+  }
+
+  function openGeneratedCatalogPdf(catalogId) {
+    const catalog = Catalogs.find(c => c.id === catalogId);
+    if (!catalog) return;
+    const popup = window.open('', '_blank');
+    if (!popup) {
+      alert('Permita pop-ups para gerar o PDF do catálogo.');
+      return;
+    }
+    popup.document.open();
+    popup.document.write(buildCatalogPdfHtml(catalog));
+    popup.document.close();
+  }
+
+  function openCatalogFromHash() {
+    const hash = new URLSearchParams(String(window.location.hash || '').replace(/^#/, ''));
+    const catalogSlug = hash.get('catalogo');
+    const itemSlug = hash.get('item');
+    if (!catalogSlug) return;
+
+    const catalog = Catalogs.find(c => c.slug === catalogSlug || c.id === catalogSlug);
+    if (!catalog) return;
+
+    state.openCatalog = catalog.id;
+    renderCatalogs();
+
+    if (itemSlug) {
+      setTimeout(() => {
+        document.getElementById(`item-${itemSlug}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 150);
+    }
+  }
+
+  function renderCatalogs() {
+    const list = filteredCatalogs();
+    els.loading.classList.add('hidden');
+    els.grid.classList.remove('hidden');
+
+    if (!list.length) {
+      els.grid.innerHTML = '';
+      els.empty.classList.remove('hidden');
+      return;
+    }
+
+    els.empty.classList.add('hidden');
+    els.grid.innerHTML = list.map(c => {
+      const inactive = isInactiveCatalog(c);
+      const productCount = getCatalogProducts(c).length;
+      const isOpen = state.openCatalog === c.id;
+      return `
+      <article class="catalog-card ${c.featured ? 'is-featured' : ''} ${inactive ? 'is-inactive' : ''} ${isOpen ? 'is-open' : ''} group bg-white rounded-[2rem] overflow-hidden border border-black/5 shadow-soft hover:-translate-y-1 hover:shadow-glow transition duration-300 flex flex-col">
+        <div class="relative bg-brandLight p-4">
+          <button type="button" class="block w-full" data-open-image="${c.imagem}" data-image-alt="${c.nome}">
+            <img src="${c.imagem}" alt="${c.nome}" class="catalog-cover rounded-[1.5rem] border border-black/5" loading="lazy" onerror="this.src='https://i.imgur.com/qa9Fr0D.jpeg'">
+          </button>
+          <div class="absolute top-7 left-7 flex flex-wrap gap-2">
+            <span class="inline-flex bg-white/90 backdrop-blur rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-brandPrimary border border-white">${c.categoria}</span>
+            ${c.featured ? '<span class="inline-flex bg-brandPrimary text-white rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em]">Destaque</span>' : ''}
+            ${inactive ? '<span class="inline-flex bg-black/70 text-white rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em]">Encerrado</span>' : ''}
+          </div>
+        </div>
+        <div class="p-6 flex flex-col flex-1">
+          <h3 class="text-2xl font-bold text-brandDark mb-3 leading-tight">${c.nome}</h3>
+          <p class="text-sm text-black/60 leading-relaxed mb-4 flex-1">${c.descricao || 'Catálogo disponível para consulta.'}</p>
+
+          <div class="rounded-2xl bg-brandBg border border-black/5 px-4 py-3 text-sm text-black/60 mb-5">
+            <strong class="text-brandDark">${productCount}</strong> item(ns) no catálogo online
+          </div>
+
+          <div class="grid gap-3">
+            <button type="button" data-toggle-catalog="${c.id}" class="inline-flex items-center justify-center gap-2 bg-brandPrimary hover:bg-brandDark text-white rounded-full px-5 py-3.5 text-sm font-bold uppercase tracking-wide transition ${inactive ? 'opacity-70' : ''}">
+              <i class="fas fa-layer-group"></i> ${isOpen ? 'Ocultar produtos' : 'Ver catálogo online'}
+            </button>
+
+            <button type="button" data-generate-catalog-pdf="${c.id}" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-brandBg text-brandDark rounded-full px-5 py-3.5 text-sm font-bold uppercase tracking-wide border border-black/10 transition ${inactive ? 'hidden' : ''}">
+              <i class="fas fa-file-pdf text-brandPrimary"></i> Gerar PDF do catálogo
+            </button>
+
+            ${c.pdf && !inactive ? `
+              <a href="${c.pdf}" target="_blank" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-brandBg text-brandDark rounded-full px-5 py-3.5 text-xs font-bold uppercase tracking-wide border border-black/10 transition">
+                <i class="fas fa-download"></i> PDF pronto
+              </a>
+            ` : ''}
+
+            <a href="${getWhatsappLink(c.msgWhatsapp)}" target="_blank" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-brandBg text-brandDark rounded-full px-5 py-3.5 text-sm font-bold uppercase tracking-wide border border-black/10 transition">
+              <i class="fab fa-whatsapp text-green-600"></i> ${inactive ? 'Consultar se ainda produzimos' : 'Consultar no WhatsApp'}
+            </a>
+          </div>
+        </div>
+        ${renderCatalogProducts(c)}
+      </article>
+    `}).join('');
+
+    document.querySelectorAll('[data-toggle-catalog]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.openCatalog = state.openCatalog === btn.dataset.toggleCatalog ? null : btn.dataset.toggleCatalog;
+        renderCatalogs();
+      });
+    });
+
+    document.querySelectorAll('[data-generate-catalog-pdf]').forEach(btn => {
+      btn.addEventListener('click', () => openGeneratedCatalogPdf(btn.dataset.generateCatalogPdf));
+    });
+
+    document.querySelectorAll('[data-open-image]').forEach(btn => {
+      btn.addEventListener('click', () => openImageModal(btn.dataset.openImage, btn.dataset.imageAlt || 'Imagem do catálogo'));
+    });
+
+    document.querySelectorAll('[data-copy-item-link]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copyItemLink || '');
+          btn.innerHTML = '<i class="fas fa-check mr-2 text-brandPrimary"></i> Link copiado';
+          setTimeout(() => { btn.innerHTML = '<i class="fas fa-link mr-2 text-brandPrimary"></i> Copiar link'; }, 1400);
+        } catch {
+          window.prompt('Copie o link do item:', btn.dataset.copyItemLink || '');
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-add-interest]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const catalog = Catalogs.find(item => item.id === btn.dataset.addInterest);
+        const product = catalog ? getCatalogProducts(catalog).find(item => item.id === btn.dataset.productId) : null;
+        if (catalog && product) addToInterestCart(catalog, product);
+      });
+    });
+  }
+
+  els.search.addEventListener('input', (event) => {
+    state.search = event.target.value;
+    renderCatalogs();
+  });
+
+  els.filter.addEventListener('change', (event) => {
+    state.category = event.target.value;
+    syncPills();
+    renderCatalogs();
+  });
+
+  document.getElementById('clear-filters-btn').addEventListener('click', () => {
+    state.search = '';
+    state.category = 'todos';
+    els.search.value = '';
+    els.filter.value = 'todos';
+    syncPills();
+    renderCatalogs();
+  });
+
+  document.querySelectorAll('[data-close-image-modal]').forEach(el => el.addEventListener('click', closeImageModal));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeImageModal();
+  });
+
+  document.getElementById('interest-cart-toggle')?.addEventListener('click', () => {
+    document.getElementById('interest-cart')?.classList.toggle('is-open');
+  });
+  document.getElementById('clear-interest-cart')?.addEventListener('click', clearInterestCart);
+  document.addEventListener('click', (event) => {
+    const inc = event.target.closest('[data-cart-inc]');
+    const dec = event.target.closest('[data-cart-dec]');
+    const rem = event.target.closest('[data-cart-remove]');
+    if (inc) updateCartQty(inc.dataset.cartInc, 1);
+    if (dec) updateCartQty(dec.dataset.cartDec, -1);
+    if (rem) removeCartItem(rem.dataset.cartRemove);
+  });
+
+  loadInterestCart();
+  loadCatalogs();
+</script>
+</body>
+</html>
+ 

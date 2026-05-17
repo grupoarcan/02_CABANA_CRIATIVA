@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cabana Gestão | Cabana Criativa</title>
+  <meta name="theme-color" content="#CD6839" />
+  <meta name="application-name" content="Cabana Gestão" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Cabana Gestão" />
+  <link rel="manifest" href="./manifest.webmanifest?v=G_STATUS_FINANCE_20260512_011" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png?v=G_STATUS_FINANCE_20260512_011" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="./css/styles.css?v=G_STATUS_FINANCE_20260512_011" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar__top">
+        <div class="brand">
+          <div class="brand__icon">
+            <i class="fas fa-crown"></i>
+          </div>
+          <div>
+            <h1 class="brand__title">Cabana Gestão</h1>
+            <p class="brand__subtitle">Cockpit G1</p>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="sidebar-btn active" data-nav="dash" type="button">
+            <i class="fas fa-th-large"></i>
+            <span>Cockpit</span>
+          </button>
+
+          <button class="sidebar-btn" data-nav="stock" type="button">
+            <i class="fas fa-boxes-stacked"></i>
+            <span>Materiais</span>
+          </button>
+
+          <button class="sidebar-btn" data-nav="company" type="button">
+            <i class="fas fa-building-columns"></i>
+            <span>Empresa</span>
+          </button>
+
+          <button class="sidebar-btn" data-nav="calc" type="button">
+            <i class="fas fa-calculator"></i>
+            <span>Precificar</span>
+          </button>
+
+          <button class="sidebar-btn" data-nav="quotes" type="button">
+            <i class="fas fa-file-invoice"></i>
+            <span>Vendas</span>
+          </button>
+
+          <button class="sidebar-btn" data-nav="premium" type="button">
+            <i class="fas fa-crown"></i>
+            <span>Premium</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar__bottom">
+        <div class="sidebar-flow">
+          <p class="sidebar-flow__eyebrow">Fluxo recomendado</p>
+          <button class="sidebar-flow__step" data-nav="company" type="button"><strong>1</strong><span>Configure sua operação</span></button>
+          <button class="sidebar-flow__step" data-nav="stock" type="button"><strong>2</strong><span>Cadastre materiais</span></button>
+          <button class="sidebar-flow__step" data-nav="calc" type="button"><strong>3</strong><span>Precifique produtos</span></button>
+          <button class="sidebar-flow__step" data-nav="quotes" type="button"><strong>4</strong><span>Venda com orçamento</span></button>
+        </div>
+
+        <div class="sidebar-card">
+          <p class="sidebar-card__eyebrow">Cabana Criativa</p>
+          <p class="sidebar-card__title">Gestão profissional para personalizados</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="page-header">
+        <div>
+          <h2 id="view-title" class="page-title">Dashboard</h2>
+          <p id="view-subtitle" class="page-subtitle">Resumo Estratégico</p>
+        </div>
+
+        <div class="page-header__right">
+          <button class="header-action-btn" data-nav="calc" type="button">
+            <i class="fas fa-calculator"></i>
+            <span>Precificar</span>
+          </button>
+
+          <button class="header-action-btn header-action-btn--dark" data-nav="quotes" type="button">
+            <i class="fas fa-file-invoice"></i>
+            <span>Novo orçamento</span>
+          </button>
+
+          <div class="mini-metric">
+            <p class="mini-metric__label">Hora técnica</p>
+            <p id="global-hourly-rate" class="mini-metric__value">R$ 0,00</p>
+          </div>
+
+          <button class="icon-btn" data-action="export-backup" type="button" aria-label="Exportar backup">
+            <i class="fas fa-download"></i>
+          </button>
+        </div>
+      </header>
+
+      <div id="view-container" class="view-container">
+        <!-- Conteúdo dinâmico -->
+      </div>
+    </main>
+  </div>
+
+  <nav class="mobile-nav">
+    <button class="mobile-nav-btn active" data-nav="dash" type="button">
+      <i class="fas fa-th-large"></i>
+      <span>Início</span>
+    </button>
+
+    <button class="mobile-nav-btn" data-nav="stock" type="button">
+      <i class="fas fa-boxes-stacked"></i>
+      <span>Estoque</span>
+    </button>
+
+    <button class="mobile-nav-btn" data-nav="company" type="button">
+      <i class="fas fa-gear"></i>
+      <span>Ajustes</span>
+    </button>
+
+    <button class="mobile-nav-btn" data-nav="calc" type="button">
+      <i class="fas fa-calculator"></i>
+      <span>Preço</span>
+    </button>
+
+    <button class="mobile-nav-btn" data-nav="quotes" type="button">
+      <i class="fas fa-file-invoice"></i>
+      <span>Docs</span>
+    </button>
+  </nav>
+
+  <div id="toast" class="toast">
+    <div class="toast__inner">
+      <div id="toast-icon" class="toast__icon toast__icon--success">
+        <i class="fas fa-check"></i>
+      </div>
+      <p id="toast-text" class="toast__text">Ação concluída.</p>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js?v=G_STATUS_FINANCE_20260512_011"></script>
+</body>
+</html>

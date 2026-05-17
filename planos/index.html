@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestão de Personalizados | Cabana Criativa</title>
+  <meta name="description" content="Sistema de gestão para papelaria personalizada. Precifique com lucro real, organize materiais e envie orçamentos profissionais pelo WhatsApp e PDF." />
+  <base href="/">
+  <link rel="icon" href="https://i.imgur.com/qa9Fr0D.jpeg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'brand-primary': '#CD6839',
+            'brand-bg': '#FDF8F3',
+            'brand-green': '#8C9F80',
+            'brand-dark': '#333333',
+            'brand-light': '#FFF8F0',
+          },
+          fontFamily: {
+            'serif': ['Playfair Display', 'serif'],
+            'sans': ['Montserrat', 'sans-serif'],
+          },
+          boxShadow: {
+            'soft': '0 12px 40px rgba(0,0,0,0.08)',
+            'premium': '0 24px 70px rgba(205,104,57,0.14)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Montserrat', sans-serif; color: #333333; background-color: #FDF8F3; }
+    h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+    .glass-nav { background: rgba(255,255,255,0.92); backdrop-filter: blur(14px); }
+    .fade-up { animation: fadeUp .7s ease both; }
+    .pulse-soft { animation: pulseSoft 2s infinite; }
+    .hero-float { animation: floatY 6s ease-in-out infinite; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px);} to { opacity: 1; transform: translateY(0);} }
+    @keyframes floatY { 0% { transform: translateY(0px);} 50% { transform: translateY(-10px);} 100% { transform: translateY(0px);} }
+    @keyframes pulseSoft { 0%, 100% { box-shadow: 0 0 0 0 rgba(205,104,57,0.15);} 50% { box-shadow: 0 0 0 10px rgba(205,104,57,0.04);} }
+    .soft-grid { background-image: radial-gradient(rgba(205,104,57,.12) 1px, transparent 1px); background-size: 22px 22px; }
+    .plan-card { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+    .plan-card:hover { transform: translateY(-4px); box-shadow: 0 24px 70px rgba(205,104,57,.14); border-color: rgba(205,104,57,.28); }
+  </style>
+</head>
+<body class="antialiased pt-24 md:pt-28">
+  <nav class="fixed top-0 left-0 w-full z-40 glass-nav border-b border-white/60 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="h-20 flex items-center justify-between gap-4">
+        <a href="/" class="flex items-center gap-3">
+          <img src="https://i.imgur.com/qa9Fr0D.jpeg" alt="Cabana Criativa" class="h-12 w-12 rounded-full border-2 border-brand-primary object-cover p-0.5 bg-white">
+          <div class="flex flex-col leading-none">
+            <span class="font-serif font-bold text-xl text-brand-primary tracking-wide">CABANA</span>
+            <span class="text-[10px] uppercase tracking-[0.22em] text-brand-green font-semibold">Criativa Atelier</span>
+          </div>
+        </a>
+
+        <div class="hidden md:flex items-center gap-7 text-sm font-medium text-gray-600">
+          <a href="/planos/#dor" class="hover:text-brand-primary transition">Dor</a>
+          <a href="/planos/#solucao" class="hover:text-brand-primary transition">Solução</a>
+          <a href="/planos/#planos" class="hover:text-brand-primary transition">Planos</a>
+          <a href="/planos/#faq" class="hover:text-brand-primary transition">FAQ</a>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a href="/gestao/login/" class="hidden sm:inline-flex items-center gap-2 border border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-white transition rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wide">
+            Entrar
+          </a>
+          <a href="/gestao/login/?mode=register" class="inline-flex items-center gap-2 bg-brand-primary hover:bg-brand-dark text-white transition rounded-full px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wide shadow-lg pulse-soft">
+            <i class="fas fa-user-plus"></i> Começar grátis
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-br from-white via-brand-bg to-[#f6eee7]"></div>
+      <div class="absolute top-0 right-0 w-[42rem] h-[42rem] bg-brand-primary/10 rounded-full blur-3xl -translate-y-44 translate-x-20"></div>
+      <div class="absolute bottom-0 left-0 w-[34rem] h-[34rem] bg-brand-green/10 rounded-full blur-3xl translate-y-32 -translate-x-20"></div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+        <div class="grid lg:grid-cols-[1.05fr,0.95fr] gap-12 items-center">
+          <div class="fade-up">
+            <span class="inline-flex items-center gap-2 bg-brand-green/10 text-brand-green rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] mb-5">
+              <i class="fas fa-calculator"></i> Gestão para papelaria personalizada
+            </span>
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-brand-dark leading-tight mb-5">
+              Pare de vender personalizado <span class="text-brand-primary italic">sem saber se deu lucro.</span>
+            </h1>
+            <p class="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl mb-8">
+              O Gestão de Personalizados ajuda papeleiras e criativas a calcular preço real, organizar materiais, controlar pedidos e enviar orçamentos profissionais sem depender de planilhas confusas.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3 mb-8">
+              <a href="/gestao/login/?mode=register" class="inline-flex items-center justify-center gap-2 bg-brand-primary hover:bg-brand-dark text-white transition rounded-full px-7 py-4 text-sm font-bold uppercase tracking-wide shadow-lg">
+                <i class="fas fa-arrow-right"></i> Começar grátis
+              </a>
+              <a href="/planos/#planos" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-brand-light text-brand-dark transition rounded-full px-7 py-4 text-sm font-bold uppercase tracking-wide border border-gray-200">
+                <i class="fas fa-tags text-brand-primary"></i> Ver planos
+              </a>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-3 max-w-2xl">
+              <div class="bg-white/80 border border-white rounded-2xl p-4 shadow-soft">
+                <p class="text-2xl font-black text-brand-primary">+ lucro</p>
+                <p class="text-xs text-gray-500 font-semibold uppercase tracking-wide">Preço com custo real</p>
+              </div>
+              <div class="bg-white/80 border border-white rounded-2xl p-4 shadow-soft">
+                <p class="text-2xl font-black text-brand-primary">+ clareza</p>
+                <p class="text-xs text-gray-500 font-semibold uppercase tracking-wide">Sem planilha perdida</p>
+              </div>
+              <div class="bg-white/80 border border-white rounded-2xl p-4 shadow-soft">
+                <p class="text-2xl font-black text-brand-primary">+ venda</p>
+                <p class="text-xs text-gray-500 font-semibold uppercase tracking-wide">Orçamento profissional</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative fade-up lg:justify-self-end">
+            <div class="hero-float relative max-w-xl mx-auto">
+              <div class="absolute -inset-4 bg-brand-primary/10 rounded-[2.4rem] blur-2xl"></div>
+              <div class="relative bg-white rounded-[2rem] shadow-2xl border-4 border-white overflow-hidden">
+                <div class="bg-brand-dark text-white p-5">
+                  <p class="text-[10px] uppercase tracking-[0.28em] text-brand-green font-bold mb-2">Resumo do orçamento</p>
+                  <h3 class="font-serif text-3xl font-bold">Painel + caixinhas personalizadas</h3>
+                </div>
+                <div class="p-5 grid gap-4">
+                  <div class="grid grid-cols-2 gap-3">
+                    <div class="rounded-2xl bg-brand-bg p-4 border border-[#efe1d7]">
+                      <p class="text-[10px] uppercase tracking-[0.18em] text-gray-500 font-bold mb-1">Materiais</p>
+                      <p class="font-black text-brand-dark">R$ 22,57</p>
+                    </div>
+                    <div class="rounded-2xl bg-brand-bg p-4 border border-[#efe1d7]">
+                      <p class="text-[10px] uppercase tracking-[0.18em] text-gray-500 font-bold mb-1">Operação</p>
+                      <p class="font-black text-brand-dark">R$ 2,98</p>
+                    </div>
+                    <div class="rounded-2xl bg-brand-bg p-4 border border-[#efe1d7]">
+                      <p class="text-[10px] uppercase tracking-[0.18em] text-gray-500 font-bold mb-1">Mão de obra</p>
+                      <p class="font-black text-brand-dark">R$ 7,79</p>
+                    </div>
+                    <div class="rounded-2xl bg-brand-primary text-white p-4">
+                      <p class="text-[10px] uppercase tracking-[0.18em] text-white/70 font-bold mb-1">Venda sugerida</p>
+                      <p class="font-black text-2xl">R$ 18,68</p>
+                    </div>
+                  </div>
+                  <div class="rounded-2xl bg-brand-green/10 border border-brand-green/20 p-4">
+                    <p class="font-bold text-brand-dark mb-1"><i class="fab fa-whatsapp text-green-600 mr-2"></i>Orçamento pronto para enviar</p>
+                    <p class="text-sm text-gray-600">Itens, quantidade, unitário, subtotal e PDF comercial.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="absolute -bottom-5 -left-3 sm:-left-7 bg-white rounded-2xl p-4 sm:p-5 shadow-2xl border-l-[8px] border-brand-primary max-w-[270px]">
+                <p class="font-serif text-2xl font-black text-brand-primary leading-none mb-1">Preço sem chute</p>
+                <p class="text-xs text-gray-500 uppercase tracking-widest">feito para renda real</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dor" class="py-14 md:py-20 bg-white border-y border-gray-100">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+          <span class="inline-flex items-center gap-2 text-brand-green bg-brand-green/10 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] mb-4"><i class="fas fa-triangle-exclamation"></i> Dor real da papeleira</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-brand-dark mb-4">O problema não é vender. É vender sem saber quanto ficou para você.</h2>
+          <p class="text-gray-600">Muita gente começa no personalizado calculando só papel, tinta e cola. Só que o negócio também consome tempo, energia, internet, equipamento e mão de obra.</p>
+        </div>
+        <div class="grid md:grid-cols-4 gap-5">
+          <div class="rounded-3xl bg-brand-bg p-6 border border-[#efe1d7]"><div class="w-12 h-12 rounded-2xl bg-white text-brand-primary flex items-center justify-center shadow-soft mb-5"><i class="fas fa-receipt"></i></div><h3 class="text-xl font-bold text-brand-dark mb-2">Preço no escuro</h3><p class="text-sm text-gray-600">Você olha a concorrência e tenta encaixar seu valor, mesmo sem saber seu custo real.</p></div>
+          <div class="rounded-3xl bg-brand-bg p-6 border border-[#efe1d7]"><div class="w-12 h-12 rounded-2xl bg-white text-brand-primary flex items-center justify-center shadow-soft mb-5"><i class="fas fa-clock"></i></div><h3 class="text-xl font-bold text-brand-dark mb-2">Tempo invisível</h3><p class="text-sm text-gray-600">Seu trabalho entra como “ajuda”, mas no fim você passa horas produzindo sem salário.</p></div>
+          <div class="rounded-3xl bg-brand-bg p-6 border border-[#efe1d7]"><div class="w-12 h-12 rounded-2xl bg-white text-brand-primary flex items-center justify-center shadow-soft mb-5"><i class="fas fa-box-open"></i></div><h3 class="text-xl font-bold text-brand-dark mb-2">Material perdido</h3><p class="text-sm text-gray-600">Itens ficam espalhados e a composição do produto vira memória, não processo.</p></div>
+          <div class="rounded-3xl bg-brand-bg p-6 border border-[#efe1d7]"><div class="w-12 h-12 rounded-2xl bg-white text-brand-primary flex items-center justify-center shadow-soft mb-5"><i class="fas fa-file-invoice-dollar"></i></div><h3 class="text-xl font-bold text-brand-dark mb-2">Orçamento fraco</h3><p class="text-sm text-gray-600">O cliente recebe mensagem simples, sem detalhamento, sem PDF e sem percepção profissional.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="solucao" class="py-14 md:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-[0.95fr,1.05fr] gap-8 items-center">
+          <div>
+            <span class="inline-flex items-center gap-2 text-brand-green bg-brand-green/10 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] mb-4"><i class="fas fa-wand-magic-sparkles"></i> A solução</span>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-brand-dark leading-tight mb-5">Um fluxo simples para transformar custo em preço, e preço em orçamento.</h2>
+            <p class="text-gray-600 leading-relaxed mb-6">O app organiza a lógica financeira em linguagem simples: materiais, operação, mão de obra e lucro. Assim você entende o preço sem precisar estudar contabilidade.</p>
+            <a href="/gestao/login/?mode=register" class="inline-flex items-center justify-center gap-2 bg-brand-primary hover:bg-brand-dark text-white transition rounded-full px-7 py-4 text-sm font-bold uppercase tracking-wide shadow-lg"><i class="fas fa-user-plus"></i> Criar conta grátis</a>
+          </div>
+          <div class="grid md:grid-cols-2 gap-5">
+            <div class="bg-white rounded-[1.8rem] p-6 border border-gray-100 shadow-soft"><i class="fas fa-boxes-stacked text-brand-primary text-2xl mb-4"></i><h3 class="text-2xl font-bold text-brand-dark mb-2">Materiais</h3><p class="text-sm text-gray-600">Cadastre papéis, tintas, acabamentos, cola, fitas e tudo que entra no produto.</p></div>
+            <div class="bg-white rounded-[1.8rem] p-6 border border-gray-100 shadow-soft"><i class="fas fa-building text-brand-primary text-2xl mb-4"></i><h3 class="text-2xl font-bold text-brand-dark mb-2">Operação</h3><p class="text-sm text-gray-600">Inclua custos fixos, depreciação e estrutura para não bancar a empresa do bolso.</p></div>
+            <div class="bg-white rounded-[1.8rem] p-6 border border-gray-100 shadow-soft"><i class="fas fa-hand-holding-dollar text-brand-primary text-2xl mb-4"></i><h3 class="text-2xl font-bold text-brand-dark mb-2">Mão de obra</h3><p class="text-sm text-gray-600">Seu tempo entra no cálculo como salário/prolabore, sem confundir com lucro.</p></div>
+            <div class="bg-white rounded-[1.8rem] p-6 border border-gray-100 shadow-soft"><i class="fas fa-chart-line text-brand-primary text-2xl mb-4"></i><h3 class="text-2xl font-bold text-brand-dark mb-2">Lucro</h3><p class="text-sm text-gray-600">Defina margem para caixa, reinvestimento, expansão ou distribuição do resultado.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-14 md:py-20 bg-brand-dark text-white overflow-hidden relative">
+      <div class="absolute inset-0 soft-grid opacity-20"></div>
+      <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+          <span class="inline-flex items-center gap-2 bg-white/10 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] mb-4"><i class="fas fa-route"></i> Como funciona</span>
+          <h2 class="text-3xl sm:text-4xl font-bold mb-4">Do cadastro ao orçamento em poucos passos</h2>
+          <p class="text-white/70">A proposta é guiar quem é iniciante sem esconder a inteligência financeira por trás do cálculo.</p>
+        </div>
+        <div class="grid md:grid-cols-4 gap-5">
+          <div class="bg-white/8 border border-white/10 rounded-3xl p-6"><span class="w-10 h-10 rounded-full bg-brand-primary flex items-center justify-center font-black mb-5">1</span><h3 class="font-bold text-xl mb-2">Cadastre materiais</h3><p class="text-sm text-white/65">Monte sua base de insumos e custos.</p></div>
+          <div class="bg-white/8 border border-white/10 rounded-3xl p-6"><span class="w-10 h-10 rounded-full bg-brand-primary flex items-center justify-center font-black mb-5">2</span><h3 class="font-bold text-xl mb-2">Crie produtos</h3><p class="text-sm text-white/65">Salve receitas de caixas, fotos, painéis e kits.</p></div>
+          <div class="bg-white/8 border border-white/10 rounded-3xl p-6"><span class="w-10 h-10 rounded-full bg-brand-primary flex items-center justify-center font-black mb-5">3</span><h3 class="font-bold text-xl mb-2">Precifique</h3><p class="text-sm text-white/65">Informe quantidade, tempo e margem.</p></div>
+          <div class="bg-white/8 border border-white/10 rounded-3xl p-6"><span class="w-10 h-10 rounded-full bg-brand-primary flex items-center justify-center font-black mb-5">4</span><h3 class="font-bold text-xl mb-2">Venda melhor</h3><p class="text-sm text-white/65">Envie WhatsApp e PDF com aparência profissional.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="planos" class="py-14 md:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+          <span class="inline-flex items-center gap-2 text-brand-green bg-brand-green/10 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] mb-4"><i class="fas fa-tags"></i> Planos simples</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-brand-dark mb-4">Comece grátis e evolua quando fizer sentido</h2>
+          <p class="text-gray-600">Sem plano confuso. O gratuito prova valor. Os pagos destravam volume, inteligência e crescimento.</p>
+        </div>
+
+        <div class="grid lg:grid-cols-4 gap-5">
+          <div class="plan-card bg-white rounded-[1.8rem] p-6 border border-gray-100 shadow-soft flex flex-col">
+            <p class="text-xs uppercase tracking-[0.22em] text-brand-green font-bold mb-2">Entrada</p>
+            <h3 class="text-3xl font-bold text-brand-dark">Free</h3>
+            <p class="text-4xl font-black text-brand-primary my-4">R$ 0</p>
+            <p class="text-sm text-gray-600 mb-5">Para testar e entender o método.</p>
+            <ul class="space-y-3 text-sm text-gray-600 mb-6 flex-1">
+              <li><i class="fas fa-check text-brand-primary mr-2"></i>Precificação básica</li>
+              <li><i class="fas fa-check text-brand-primary mr-2"></i>Limite inicial de cadastros</li>
+              <li><i class="fas fa-check text-brand-primary mr-2"></i>Orçamentos limitados</li>
+            </ul>
+            <a href="/gestao/login/?mode=register" class="inline-flex items-center justify-center rounded-full bg-brand-bg hover:bg-brand-light text-brand-dark border border-[#efe1d7] px-5 py-3 font-bold transition">Começar grátis</a>
+          </div>
+
+          <div class="plan-card bg-white rounded-[1.8rem] p-6 border border-gray-100 shadow-soft flex flex-col">
+            <p class="text-xs uppercase tracking-[0.22em] text-brand-green font-bold mb-2">Primeiro passo</p>
+            <h3 class="text-3xl font-bold text-brand-dark">Essencial</h3>
+            <p class="text-4xl font-black text-brand-primary my-4">R$ 9,90</p>
+            <p class="text-sm text-gray-600 mb-5">Para parar de ser travada pelo limite.</p>
+            <ul class="space-y-3 text-sm text-gray-600 mb-6 flex-1">
+              <li><i class="fas fa-check text-brand-primary mr-2"></i>Mais produtos cadastrados</li>
+              <li><i class="fas fa-check text-brand-primary mr-2"></i>Mais orçamentos mensais</li>
+              <li><i class="fas fa-check text-brand-primary mr-2"></i>Fluxo completo de orçamento</li>
+            </ul>
+            <a href="SEU_LINK_MP_ESSENCIAL" class="inline-flex items-center justify-center rounded-full bg-brand-primary hover:bg-brand-dark text-white px-5 py-3 font-bold transition">Assinar Essencial</a>
+          </div>
+
+          <div class="plan-card relative bg-white rounded-[1.8rem] p-6 border-2 border-brand-primary shadow-premium flex flex-col scale-[1.02]">
+            <span class="absolute -top-4 left-1/2 -translate-x-1/2 bg-brand-primary text-white rounded-full px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em]">Mais indicado</span>
+            <p class="text-xs uppercase tracking-[0.22em] text-brand-green font-bold mb-2">Negócio real</p>
+            <h3 class="text-3xl font-bold text-brand-dark">Profissional</h3>
+            <p class="text-4xl font-black text-brand-primary my-4">R$ 19,90</p>
+            <p class="text-sm text-gray-600 mb-5">Para quem quer controlar lucro e vender com segurança.</p>
+            <ul class="space-y-3 text-sm text-gray-600 mb-6 flex-1">
+              <li><i class="fas fa-check text-brand-primary mr-2"></i>Dashboard profissional</li>
+              <li><i class="fas fa-check text-brand-primary mr-2"></i>Insights de lucro e operação</li>
+              <li><i class="fas fa-check text-brand-primary mr-2"></i>PDF profissional e WhatsApp detalhado</li>
+            </ul>
+            <a href="SEU_LINK_MP_PROFISSIONAL" class="inline-flex items-center justify-center rounded-full bg-brand-primary hover:bg-brand-dark text-white px-5 py-3 font-bold transition shadow-lg">Assinar Profissional</a>
+          </div>
+
+          <div class="plan-card bg-white rounded-[1.8rem] p-6 border border-gray-100 shadow-soft flex flex-col">
+            <p class="text-xs uppercase tracking-[0.22em] text-brand-green font-bold mb-2">Escala</p>
+            <h3 class="text-3xl font-bold text-brand-dark">Premium</h3>
+            <p class="text-4xl font-black text-brand-primary my-4">R$ 39,90</p>
+            <p class="text-sm text-gray-600 mb-5">Para quem quer estrutura de negócio.</p>
+            <ul class="space-y-3 text-sm text-gray-600 mb-6 flex-1">
+              <li><i class="fas fa-check text-brand-primary mr-2"></i>Recursos avançados</li>
+              <li><i class="fas fa-check text-brand-primary mr-2"></i>Relatórios e expansão</li>
+              <li><i class="fas fa-check text-brand-primary mr-2"></i>Base para múltiplos usuários</li>
+            </ul>
+            <a href="SEU_LINK_MP_PREMIUM" class="inline-flex items-center justify-center rounded-full bg-brand-dark hover:bg-brand-primary text-white px-5 py-3 font-bold transition">Assinar Premium</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-14 md:py-16 bg-white border-y border-gray-100">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-[1.2fr,0.8fr] gap-8 items-center rounded-[2rem] bg-gradient-to-br from-brand-dark via-[#3f352f] to-brand-primary p-6 sm:p-8 md:p-10 shadow-2xl overflow-hidden relative">
+          <div class="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-white/10 blur-3xl"></div>
+          <div class="relative text-white">
+            <span class="inline-flex items-center gap-2 bg-white/10 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] mb-5"><i class="fas fa-gift"></i> Comece sem compromisso</span>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-5">Teste o método gratuitamente antes de assinar.</h2>
+            <p class="text-white/80 leading-relaxed text-base sm:text-lg max-w-2xl mb-7">Entre, cadastre seus primeiros materiais, monte um produto e veja o preço profissional aparecer. Você só paga quando quiser destravar mais volume e recursos.</p>
+            <a href="/gestao/login/?mode=register" class="inline-flex items-center justify-center gap-2 bg-white text-brand-dark hover:bg-brand-light transition rounded-full px-7 py-4 text-sm font-bold uppercase tracking-wide shadow-lg"><i class="fas fa-arrow-right"></i> Criar conta grátis</a>
+          </div>
+          <div class="relative bg-white text-brand-dark rounded-[1.8rem] p-6 shadow-2xl border border-white/60">
+            <p class="text-xs uppercase tracking-[0.22em] text-brand-green font-bold mb-3">O que você ganha logo no início</p>
+            <ul class="space-y-4 text-sm text-gray-600">
+              <li class="flex gap-3"><i class="fas fa-check text-brand-primary mt-1"></i><span>Clareza do custo real do produto.</span></li>
+              <li class="flex gap-3"><i class="fas fa-check text-brand-primary mt-1"></i><span>Separação entre salário e lucro.</span></li>
+              <li class="flex gap-3"><i class="fas fa-check text-brand-primary mt-1"></i><span>Orçamento com aparência profissional.</span></li>
+              <li class="flex gap-3"><i class="fas fa-check text-brand-primary mt-1"></i><span>Base para transformar renda extra em negócio.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="py-14 md:py-20 bg-white border-t border-gray-100">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+          <span class="inline-flex items-center gap-2 text-brand-green bg-brand-green/10 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] mb-4"><i class="fas fa-circle-question"></i> Dúvidas frequentes</span>
+          <h2 class="text-3xl sm:text-4xl font-bold text-brand-dark mb-4">Perguntas antes de começar</h2>
+        </div>
+        <div class="space-y-4">
+          <details class="group bg-brand-bg rounded-2xl p-5"><summary class="flex items-center justify-between cursor-pointer list-none font-bold text-brand-dark">Preciso entender de contabilidade?<i class="fas fa-plus text-brand-primary group-open:rotate-45 transition"></i></summary><p class="text-sm text-gray-600 mt-3 leading-relaxed">Não. A proposta é traduzir materiais, operação, mão de obra e lucro em uma linguagem simples para quem produz personalizados.</p></details>
+          <details class="group bg-brand-bg rounded-2xl p-5"><summary class="flex items-center justify-between cursor-pointer list-none font-bold text-brand-dark">Posso usar grátis?<i class="fas fa-plus text-brand-primary group-open:rotate-45 transition"></i></summary><p class="text-sm text-gray-600 mt-3 leading-relaxed">Sim. O plano Free permite começar, testar o fluxo e entender o método antes de assinar.</p></details>
+          <details class="group bg-brand-bg rounded-2xl p-5"><summary class="flex items-center justify-between cursor-pointer list-none font-bold text-brand-dark">O app substitui minha planilha?<i class="fas fa-plus text-brand-primary group-open:rotate-45 transition"></i></summary><p class="text-sm text-gray-600 mt-3 leading-relaxed">A ideia é justamente tirar você da planilha confusa e levar para um fluxo guiado, visual e mais seguro.</p></details>
+          <details class="group bg-brand-bg rounded-2xl p-5"><summary class="flex items-center justify-between cursor-pointer list-none font-bold text-brand-dark">O pagamento libera o plano automaticamente?<i class="fas fa-plus text-brand-primary group-open:rotate-45 transition"></i></summary><p class="text-sm text-gray-600 mt-3 leading-relaxed">A estrutura de planos já está preparada. A liberação automática será integrada ao Mercado Pago por assinatura e webhook.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white py-12 border-t border-gray-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <img src="https://i.imgur.com/qa9Fr0D.jpeg" alt="Cabana Criativa" class="w-16 h-16 rounded-full mx-auto mb-4 border-2 border-brand-primary object-cover p-0.5">
+      <p class="font-serif text-2xl font-bold text-brand-dark mb-2">Gestão de Personalizados</p>
+      <p class="text-sm text-gray-600 max-w-xl mx-auto mb-6">Uma ferramenta Cabana Criativa para quem produz personalizados e quer vender com mais segurança, clareza e lucro real.</p>
+      <div class="flex justify-center gap-4">
+        <a href="/" class="text-sm font-bold text-brand-primary hover:text-brand-dark transition">Voltar ao site Cabana</a>
+        <span class="text-gray-300">•</span>
+        <a href="/gestao/login/" class="text-sm font-bold text-brand-primary hover:text-brand-dark transition">Entrar na Gestão</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

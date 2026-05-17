@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cabana Admin | Painel Profissional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandPrimary: '#CD6839',
+            brandBg: '#FDF8F3',
+            brandGreen: '#8C9F80',
+            brandDark: '#333333',
+            brandLight: '#FFF8F0',
+          },
+          fontFamily: {
+            serif: ['Playfair Display', 'serif'],
+            sans: ['Montserrat', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 12px 40px rgba(0,0,0,.08)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background: #FDF8F3; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .tooltip-box {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: .18s ease;
+    }
+    .tooltip-wrap:hover .tooltip-box,
+    .tooltip-wrap:focus-within .tooltip-box {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(0,0,0,.12); border-radius: 999px; }
+
+    .admin-release-banner {
+      border-radius: 2rem;
+      padding: 1.4rem;
+      background: linear-gradient(135deg, #1f1f1f, #3b2c26 55%, #CD6839);
+      color: #fff;
+      box-shadow: 0 24px 70px rgba(205,104,57,.22);
+      position: relative;
+      overflow: hidden;
+    }
+    .admin-release-banner::after {
+      content: '';
+      position: absolute;
+      width: 18rem;
+      height: 18rem;
+      right: -6rem;
+      top: -7rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      filter: blur(2px);
+    }
+    .admin-release-chip {
+      display:inline-flex;
+      align-items:center;
+      gap:.45rem;
+      border-radius:999px;
+      padding:.45rem .75rem;
+      background:rgba(255,255,255,.12);
+      color:#fff;
+      font-size:.72rem;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+    }
+    .admin-accordion {
+      border: 1px solid rgba(0,0,0,.06);
+      border-radius: 1.5rem;
+      background: #fff;
+      overflow: hidden;
+      box-shadow: 0 12px 34px rgba(0,0,0,.04);
+    }
+    .admin-accordion + .admin-accordion { margin-top: 1rem; }
+    .admin-accordion summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.15rem 1.25rem;
+      font-weight: 800;
+    }
+    .admin-accordion summary::-webkit-details-marker { display: none; }
+    .admin-accordion summary::after {
+      content: '⌄';
+      width: 2rem;
+      height: 2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: #FDF8F3;
+      color: #CD6839;
+      font-weight: 900;
+      transition: transform .18s ease;
+    }
+    .admin-accordion[open] summary::after { transform: rotate(180deg); }
+    .admin-accordion__body { padding: 0 1.25rem 1.25rem; }
+    .admin-quick-card {
+      border: 1px solid rgba(0,0,0,.05);
+      background: #fff;
+      border-radius: 1.5rem;
+      padding: 1.1rem;
+      box-shadow: 0 12px 34px rgba(0,0,0,.05);
+      transition: transform .16s ease, box-shadow .16s ease;
+    }
+    .admin-quick-card:hover { transform: translateY(-2px); box-shadow: 0 18px 44px rgba(0,0,0,.075); }
+
+  </style>
+</head>
+<body class="min-h-screen bg-brandBg font-sans text-brandDark">
+  <div class="min-h-screen grid xl:grid-cols-[290px,1fr]">
+    <aside class="bg-white border-r border-black/5 p-5 xl:p-6 flex flex-col gap-6">
+      <div>
+        <div class="flex items-center gap-3 mb-8">
+          <div class="w-12 h-12 rounded-full bg-brandPrimary/10 border border-brandPrimary/20 flex items-center justify-center text-brandPrimary font-bold">CC</div>
+          <div>
+            <p class="font-serif text-2xl font-bold text-brandPrimary leading-none">Cabana</p>
+            <p class="text-[11px] uppercase tracking-[0.28em] text-brandGreen font-semibold">Admin Suite</p>
+          </div>
+        </div>
+
+        <nav class="space-y-2" id="sidebar-tabs">
+          <button data-tab="dashboard" class="tab-btn w-full text-left rounded-2xl px-4 py-3.5 font-semibold bg-brandPrimary text-white">Dashboard</button>
+        <button data-tab="home" class="tab-btn w-full text-left rounded-2xl px-4 py-3.5 font-semibold hover:bg-brandBg">Home</button>
+          <button data-tab="products" class="tab-btn w-full text-left rounded-2xl px-4 py-3.5 font-semibold hover:bg-brandBg">Produtos</button>
+          <button data-tab="categories" class="tab-btn w-full text-left rounded-2xl px-4 py-3.5 font-semibold hover:bg-brandBg">Categorias</button>
+          <button data-tab="settings" class="tab-btn w-full text-left rounded-2xl px-4 py-3.5 font-semibold hover:bg-brandBg">Configurações</button>
+          <button data-tab="catalogos" class="tab-btn w-full text-left rounded-2xl px-4 py-3.5 font-semibold hover:bg-brandBg">Catálogos</button>
+          <button data-tab="campaigns" class="tab-btn w-full text-left rounded-2xl px-4 py-3.5 font-semibold hover:bg-brandBg">Campanhas</button>
+          <div class="pt-4 pb-1 text-[10px] uppercase tracking-[0.22em] text-brandGreen font-bold">Gestão de Personalizados</div>
+          <button data-tab="gestao-users" class="tab-btn w-full text-left rounded-2xl px-4 py-3.5 font-semibold hover:bg-brandBg">Usuários e planos</button>
+          <button data-tab="gestao-quotes" class="tab-btn w-full text-left rounded-2xl px-4 py-3.5 font-semibold hover:bg-brandBg">Orçamentos do Gestão</button>
+          <button data-tab="quote-templates" class="tab-btn w-full text-left rounded-2xl px-4 py-3.5 font-semibold hover:bg-brandBg">Templates inteligentes</button>
+          <button data-tab="backup" class="tab-btn w-full text-left rounded-2xl px-4 py-3.5 font-semibold hover:bg-brandBg">Backup</button>
+        </nav>
+      </div>
+
+      <div class="rounded-[2rem] bg-brandPrimary text-white border border-brandPrimary/20 p-5 shadow-soft">
+        <p class="text-sm font-bold mb-2">Admin refinado</p>
+        <p class="text-xs text-white/80 leading-relaxed">Versão visual reorganizada com atalhos, sanfonas e foco no lançamento.</p>
+      </div>
+
+      <div class="rounded-[2rem] bg-white border border-black/5 p-4">
+        <p class="text-xs uppercase tracking-[0.22em] text-brandGreen font-bold mb-1">Admin logado</p>
+        <p id="admin-email" class="font-semibold text-sm break-all">carregando...</p>
+      </div>
+
+      <div class="mt-auto space-y-3">
+        <a href="index.html" target="_blank" class="block w-full rounded-2xl bg-brandPrimary text-white py-3 text-center font-semibold hover:brightness-95 transition">Abrir site público</a>
+        <button id="logout-btn" class="w-full rounded-2xl border border-black/10 py-3 font-semibold hover:bg-black/5 transition">Sair</button>
+      </div>
+    </aside>
+
+    <main class="p-5 md:p-8 xl:p-10">
+      <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
+        <div>
+          <p class="text-sm uppercase tracking-[0.22em] text-brandGreen font-bold mb-2">Painel administrativo</p>
+          <h1 class="font-serif text-4xl md:text-5xl font-bold leading-tight">Centro de controle da Cabana Criativa</h1>
+          <p class="text-black/60 mt-3 max-w-3xl">Gerencie produtos, categorias, catálogos em PDF, links globais e o backup completo do sistema.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 w-full lg:w-auto">
+          <button class="quick-jump rounded-2xl bg-white border border-black/5 px-5 py-4 text-left shadow-soft" data-tab="products">
+            <p class="font-semibold">Novo produto</p>
+            <p class="text-xs text-black/55 mt-1">Cadastrar item no catálogo</p>
+          </button>
+          <button class="quick-jump rounded-2xl bg-white border border-black/5 px-5 py-4 text-left shadow-soft" data-tab="backup">
+            <p class="font-semibold">Backup</p>
+            <p class="text-xs text-black/55 mt-1">Exportar ou restaurar base</p>
+          </button>
+        </div>
+      </header>
+
+      <section id="dashboard" class="tab-panel active space-y-6">
+
+        <div class="admin-release-banner">
+          <div class="relative z-10">
+            <span class="admin-release-chip">REFINO ADMIN APLICADO</span>
+            <h2 class="font-serif text-4xl md:text-5xl font-bold mt-4 leading-tight">Lançamento controlado da Cabana Criativa</h2>
+            <p class="text-white/78 mt-3 max-w-3xl leading-relaxed">Painel reorganizado para operar o ecossistema: site público, catálogos, campanhas, gestão de personalizados, orçamentos e usuários.</p>
+            <div class="grid md:grid-cols-4 gap-3 mt-6">
+              <button class="quick-jump admin-quick-card text-left text-brandDark" data-tab="catalogos">
+                <p class="font-bold">Catálogos</p>
+                <p class="text-xs text-black/55 mt-1">Campanhas e página pública</p>
+              </button>
+              <button class="quick-jump admin-quick-card text-left text-brandDark" data-tab="campaigns">
+                <p class="font-bold">Campanhas</p>
+                <p class="text-xs text-black/55 mt-1">Mensagens e disparos</p>
+              </button>
+              <button class="quick-jump admin-quick-card text-left text-brandDark" data-tab="gestao-quotes">
+                <p class="font-bold">Orçamentos</p>
+                <p class="text-xs text-black/55 mt-1">PDF, status e WhatsApp</p>
+              </button>
+              <button class="quick-jump admin-quick-card text-left text-brandDark" data-tab="settings">
+                <p class="font-bold">Controle global</p>
+                <p class="text-xs text-black/55 mt-1">Links e CTAs principais</p>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="rounded-[2rem] bg-white p-6 border border-black/5 shadow-soft">
+            <p class="text-xs uppercase tracking-[0.22em] text-black/45 font-bold mb-3">Produtos</p>
+            <p id="metric-products" class="text-4xl font-bold">0</p>
+            <p class="text-sm text-black/55 mt-2">Itens visíveis para o catálogo público.</p>
+          </div>
+          <div class="rounded-[2rem] bg-white p-6 border border-black/5 shadow-soft">
+            <p class="text-xs uppercase tracking-[0.22em] text-black/45 font-bold mb-3">Categorias</p>
+            <p id="metric-categories" class="text-4xl font-bold">0</p>
+            <p class="text-sm text-black/55 mt-2">Categorias reais, vindas do Firestore.</p>
+          </div>
+          <div class="rounded-[2rem] bg-white p-6 border border-black/5 shadow-soft">
+            <p class="text-xs uppercase tracking-[0.22em] text-black/45 font-bold mb-3">Catálogos</p>
+            <p id="metric-materials" class="text-4xl font-bold">0</p>
+            <p class="text-sm text-black/55 mt-2">PDFs exibidos em /catalogos.</p>
+          </div>
+          <div class="rounded-[2rem] bg-white p-6 border border-black/5 shadow-soft">
+            <p class="text-xs uppercase tracking-[0.22em] text-black/45 font-bold mb-3">Usuários</p>
+            <p id="metric-users" class="text-4xl font-bold">0</p>
+            <p class="text-sm text-black/55 mt-2">Docs na coleção <strong>users</strong>.</p>
+          </div>
+        </div>
+
+        <div class="grid xl:grid-cols-[1.1fr,0.9fr] gap-6">
+          <div class="rounded-[2rem] bg-white border border-black/5 p-6 shadow-soft">
+            <div class="flex items-center justify-between gap-4 mb-5">
+              <div>
+                <h2 class="font-serif text-2xl font-bold">Resumo operacional</h2>
+                <p class="text-sm text-black/55 mt-1">Tudo o que mexe no site público passa por aqui.</p>
+              </div>
+              <button id="sync-categories-btn" class="rounded-2xl bg-brandBg border border-black/5 px-4 py-3 text-sm font-semibold">Sincronizar categorias</button>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+              <div class="rounded-3xl bg-brandBg p-5 border border-black/5">
+                <p class="font-semibold mb-1">Produtos</p>
+                <p class="text-sm text-black/60">Cadastro, edição, exclusão e pré-visualização de imagens.</p>
+              </div>
+              <div class="rounded-3xl bg-brandBg p-5 border border-black/5">
+                <p class="font-semibold mb-1">Categorias</p>
+                <p class="text-sm text-black/60">Coleção real usada no painel e no site.</p>
+              </div>
+              <div class="rounded-3xl bg-brandBg p-5 border border-black/5">
+                <p class="font-semibold mb-1">Configurações</p>
+                <p class="text-sm text-black/60">WhatsApp, Instagram, canal e mensagem padrão do site.</p>
+              </div>
+              <div class="rounded-3xl bg-brandBg p-5 border border-black/5">
+                <p class="font-semibold mb-1">Materiais</p>
+                <p class="text-sm text-black/60">Cadastro de insumos para cálculo de custo depois.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-[2rem] bg-white border border-black/5 p-6 shadow-soft">
+            <div class="flex items-center justify-between mb-5">
+              <h2 class="font-serif text-2xl font-bold">Últimos produtos</h2>
+              <button class="quick-jump text-sm font-semibold text-brandPrimary" data-tab="products">Ver todos</button>
+            </div>
+            <div id="dashboard-product-list" class="space-y-3 text-sm text-black/70"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="products" class="tab-panel space-y-6">
+        <div class="grid xl:grid-cols-[470px,1fr] gap-6">
+          <div class="rounded-[2rem] bg-white border border-black/5 p-6 shadow-soft">
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="font-serif text-2xl font-bold">Produto</h2>
+                  <div class="tooltip-wrap relative">
+                    <button type="button" class="w-6 h-6 rounded-full bg-brandBg border border-black/10 text-xs font-bold">?</button>
+                    <div class="tooltip-box absolute z-20 top-8 left-0 w-72 rounded-2xl bg-brandDark text-white text-xs leading-relaxed p-4 shadow-2xl">Aqui você cadastra o item do catálogo público. Nome, descrição, categorias e imagens impactam diretamente a exibição no site.</div>
+                  </div>
+                </div>
+                <p class="text-sm text-black/55 mt-2">Selecione um item da lista para editar ou clique em <strong>Novo</strong>.</p>
+              </div>
+              <button id="new-product-btn" class="text-sm font-semibold text-brandPrimary">Novo</button>
+            </div>
+
+            <form id="product-form" class="space-y-4">
+              <input type="hidden" id="product-id" />
+              <div>
+                <label class="block text-sm font-semibold mb-2">Nome do produto</label>
+                <input id="product-name" required class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold mb-2">Slug</label>
+                <input id="product-slug" required class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="caixa-esfera" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold mb-2">Descrição curta</label>
+                <textarea id="product-desc" rows="4" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary"></textarea>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-2 gap-3">
+                  <label class="block text-sm font-semibold">Imagens</label>
+                  <button id="add-image-line-btn" type="button" class="text-sm font-semibold text-brandPrimary">+ adicionar campo</button>
+                </div>
+                <div id="product-image-fields" class="space-y-3"></div>
+                <p class="text-xs text-black/50 mt-2">Melhor opção gratuita agora: continuar hospedando no Imgur e colar os links aqui. O painel já converte links de página do Imgur para imagem direta quando possível.</p>
+              </div>
+              <div>
+                <div class="flex items-center gap-2 mb-2">
+                  <label class="block text-sm font-semibold">Categorias</label>
+                  <div class="tooltip-wrap relative">
+                    <button type="button" class="w-5 h-5 rounded-full bg-brandBg border border-black/10 text-[10px] font-bold">?</button>
+                    <div class="tooltip-box absolute z-20 top-7 left-0 w-72 rounded-2xl bg-brandDark text-white text-xs leading-relaxed p-4 shadow-2xl">As categorias organizam o catálogo público. Elas são cadastradas na aba de categorias e selecionadas aqui para cada produto.</div>
+                  </div>
+                </div>
+                <div id="product-categories" class="grid sm:grid-cols-2 gap-2 text-sm"></div>
+              </div>
+              <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Status</label>
+                  <select id="product-status" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                    <option value="published">Publicado</option>
+                    <option value="hidden">Oculto</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Ordem manual</label>
+                  <input id="product-order" type="number" step="1" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="0" />
+                </div>
+                <div class="md:col-span-2">
+                  <label class="inline-flex items-center gap-2 text-sm font-semibold">
+                    <input id="product-featured" type="checkbox">
+                    Produto em destaque
+                  </label>
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-sm font-semibold mb-2">Capa principal do produto</label>
+                  <input id="product-cover" type="text" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="https://..." />
+                  <p class="text-xs text-black/50 mt-2">Se preenchida, essa imagem será usada como capa no catálogo antes das demais imagens.</p>
+                </div>
+              </div>
+              <div>
+                <p class="text-sm font-semibold mb-3">Prévia rápida</p>
+                <div id="product-image-preview" class="grid grid-cols-3 gap-3"></div>
+              </div>
+              <div class="grid grid-cols-3 gap-3">
+                <button type="submit" class="rounded-2xl bg-brandPrimary text-white py-3 font-bold">Salvar</button>
+                <button id="duplicate-product-btn" type="button" class="rounded-2xl border border-black/10 py-3 font-bold">Duplicar</button>
+                <button id="delete-product-btn" type="button" class="rounded-2xl border border-red-200 text-red-600 py-3 font-bold">Excluir</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="rounded-[2rem] bg-white border border-black/5 p-6 shadow-soft">
+            <div class="space-y-4 mb-5">
+              <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                  <h2 class="font-serif text-2xl font-bold">Produtos cadastrados</h2>
+                  <p class="text-sm text-black/55 mt-1">Filtre por categoria, selecione vários itens e aplique mudança em lote.</p>
+                </div>
+                <input id="product-search" placeholder="Buscar por nome, descrição ou categoria..." class="rounded-2xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-brandPrimary md:min-w-[320px]" />
+              </div>
+              <div class="grid md:grid-cols-[1fr,1fr,1fr] gap-3">
+                <select id="product-category-filter-admin" class="rounded-2xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-brandPrimary">
+                  <option value="todos">Todas as categorias</option>
+                </select>
+                <select id="bulk-category-select" class="rounded-2xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-brandPrimary">
+                  <option value="">Escolha a categoria para ação em lote</option>
+                </select>
+                <div class="grid grid-cols-2 gap-3 md:col-span-3">
+                  <button id="bulk-add-category-btn" type="button" class="rounded-2xl border border-black/10 px-4 py-3 font-semibold">Adicionar categoria</button>
+                  <button id="bulk-remove-category-btn" type="button" class="rounded-2xl border border-black/10 px-4 py-3 font-semibold">Remover categoria</button>
+                  <button id="bulk-publish-btn" type="button" class="rounded-2xl border border-black/10 px-4 py-3 font-semibold">Publicar selecionados</button>
+                  <button id="bulk-hide-btn" type="button" class="rounded-2xl border border-black/10 px-4 py-3 font-semibold">Ocultar selecionados</button>
+                  <button id="bulk-feature-btn" type="button" class="rounded-2xl border border-black/10 px-4 py-3 font-semibold">Adicionar aos destaques</button>
+                  <button id="bulk-unfeature-btn" type="button" class="rounded-2xl border border-black/10 px-4 py-3 font-semibold">Remover dos destaques</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3 rounded-2xl bg-brandBg border border-black/5 px-4 py-3">
+                <label class="inline-flex items-center gap-2 text-sm font-semibold"><input id="select-all-products" type="checkbox"> Selecionar todos os filtrados</label>
+                <p id="bulk-selection-count" class="text-sm text-black/55">0 selecionado(s)</p>
+              </div>
+            </div>
+            <div id="products-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="categories" class="tab-panel space-y-6">
+        <div class="grid xl:grid-cols-[390px,1fr] gap-6">
+          <div class="rounded-[2rem] bg-white border border-black/5 p-6 shadow-soft">
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="font-serif text-2xl font-bold">Categoria</h2>
+                  <div class="tooltip-wrap relative">
+                    <button type="button" class="w-6 h-6 rounded-full bg-brandBg border border-black/10 text-xs font-bold">?</button>
+                    <div class="tooltip-box absolute z-20 top-8 left-0 w-72 rounded-2xl bg-brandDark text-white text-xs leading-relaxed p-4 shadow-2xl">Categorias são uma coleção própria no Firestore. O site lê essa base e o painel também. Aqui é onde você cria, edita e organiza os nomes usados no catálogo.</div>
+                  </div>
+                </div>
+                <p class="text-sm text-black/55 mt-2">Use nome bonito para o site e slug limpo para uso interno.</p>
+              </div>
+              <button id="new-category-btn" class="text-sm font-semibold text-brandPrimary">Nova</button>
+            </div>
+            <form id="category-form" class="space-y-4">
+              <input type="hidden" id="category-id" />
+              <div>
+                <label class="block text-sm font-semibold mb-2">Nome da categoria</label>
+                <input id="category-name" required class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold mb-2">Slug</label>
+                <input id="category-slug" required class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold mb-2">Ordem</label>
+                <input id="category-order" type="number" step="1" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="0" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="submit" class="rounded-2xl bg-brandPrimary text-white py-3 font-bold">Salvar</button>
+                <button id="delete-category-btn" type="button" class="rounded-2xl border border-red-200 text-red-600 py-3 font-bold">Excluir</button>
+              </div>
+            </form>
+          </div>
+          <div class="rounded-[2rem] bg-white border border-black/5 p-6 shadow-soft">
+            <div class="flex items-center justify-between gap-4 mb-5">
+              <div>
+                <h2 class="font-serif text-2xl font-bold">Categorias reais do sistema</h2>
+                <p class="text-sm text-black/55 mt-1">Essas categorias aparecem nos filtros do site e no cadastro dos produtos.</p>
+              </div>
+              <button id="seed-default-categories-btn" class="rounded-2xl bg-brandBg border border-black/5 px-4 py-3 text-sm font-semibold">Criar padrão</button>
+            </div>
+            <div id="categories-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+            <section id="home" class="tab-panel space-y-6">
+        <div class="rounded-[2rem] bg-white border border-black/5 p-6 shadow-soft">
+          <div class="flex items-start justify-between gap-4 mb-6">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="font-serif text-2xl font-bold">Home editável</h2>
+                <div class="tooltip-wrap relative">
+                  <button type="button" class="w-6 h-6 rounded-full bg-brandBg border border-black/10 text-xs font-bold">?</button>
+                  <div class="tooltip-box absolute z-20 top-8 left-0 w-80 rounded-2xl bg-brandDark text-white text-xs leading-relaxed p-4 shadow-2xl">Essa área salva o documento <strong>settings/home</strong>. Aqui você controla os textos principais do site, hero, passos, CTA, FAQ e depoimentos sem mexer em código.</div>
+                </div>
+              </div>
+              <p class="text-sm text-black/55 mt-2">Edite os blocos principais do site público. Depois de salvar, o index lê tudo do Firebase.</p>
+            </div>
+            <button id="preview-site-btn" type="button" class="rounded-2xl border border-black/10 px-4 py-3 font-semibold">Abrir site</button>
+          </div>
+
+          <form id="home-form" class="space-y-8">
+            <div class="rounded-3xl border border-black/5 p-5">
+              <h3 class="font-serif text-xl font-bold mb-4">Hero principal</h3>
+              <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Badge do hero</label>
+                  <input id="home-hero-badge" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Imagem principal</label>
+                  <input id="home-hero-image" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-sm font-semibold mb-2">Título principal (aceita HTML simples)</label>
+                  <textarea id="home-hero-title" rows="3" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary"></textarea>
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-sm font-semibold mb-2">Descrição principal</label>
+                  <textarea id="home-hero-description" rows="4" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary"></textarea>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Texto do card flutuante</label>
+                  <input id="home-hero-card-title" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Subtexto do card flutuante</label>
+                  <input id="home-hero-card-subtitle" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-3xl border border-black/5 p-5">
+              <h3 class="font-serif text-xl font-bold mb-4">Catálogo e seção “Como funciona”</h3>
+              <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Título do catálogo</label>
+                  <input id="home-catalog-title" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Descrição do catálogo</label>
+                  <input id="home-catalog-description" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Título do CTA para /catalogos</label>
+                  <input id="home-catalogos-cta-title" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Texto do botão para /catalogos</label>
+                  <input id="home-catalogos-cta-label" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-sm font-semibold mb-2">Descrição do CTA para /catalogos</label>
+                  <textarea id="home-catalogos-cta-text" rows="3" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary"></textarea>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Título do aviso dos cards</label>
+                  <input id="home-card-notice-title" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Texto do aviso dos cards</label>
+                  <input id="home-card-notice-text" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Botão secundário dos cards</label>
+                  <input id="home-card-details-label" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Botão principal dos cards</label>
+                  <input id="home-card-consult-label" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Badge do “Como funciona”</label>
+                  <input id="home-how-badge" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Título do “Como funciona”</label>
+                  <input id="home-how-title" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-sm font-semibold mb-2">Descrição do “Como funciona”</label>
+                  <textarea id="home-how-description" rows="3" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary"></textarea>
+                </div>
+              </div>
+              <div class="mt-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h4 class="font-semibold">Passos da seção</h4>
+                  <button id="add-how-step-btn" type="button" class="text-sm font-semibold text-brandPrimary">+ adicionar passo</button>
+                </div>
+                <div id="home-how-steps" class="space-y-3"></div>
+              </div>
+            </div>
+
+            <div class="rounded-3xl border border-black/5 p-5">
+              <h3 class="font-serif text-xl font-bold mb-4">Seção de contato</h3>
+              <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Badge da seção</label>
+                  <input id="home-cta-badge" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Título da seção</label>
+                  <input id="home-cta-title" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-sm font-semibold mb-2">Descrição da seção</label>
+                  <textarea id="home-cta-description" rows="3" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary"></textarea>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Título do card branco</label>
+                  <input id="home-cta-card-title" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+              </div>
+              <div class="mt-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h4 class="font-semibold">Checklist do card</h4>
+                  <button id="add-cta-item-btn" type="button" class="text-sm font-semibold text-brandPrimary">+ adicionar item</button>
+                </div>
+                <div id="home-cta-items" class="space-y-3"></div>
+              </div>
+            </div>
+
+            <div class="grid xl:grid-cols-2 gap-6">
+              <div class="rounded-3xl border border-black/5 p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-serif text-xl font-bold">FAQ</h3>
+                  <button id="add-faq-btn" type="button" class="text-sm font-semibold text-brandPrimary">+ adicionar FAQ</button>
+                </div>
+                <div class="grid gap-4 mb-4">
+                  <input id="home-faq-title" placeholder="Título da seção FAQ" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+                <div id="home-faq-list" class="space-y-3"></div>
+              </div>
+
+              <div class="rounded-3xl border border-black/5 p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-serif text-xl font-bold">Depoimentos</h3>
+                  <button id="add-testimonial-btn" type="button" class="text-sm font-semibold text-brandPrimary">+ adicionar depoimento</button>
+                </div>
+                <div class="grid gap-4 mb-4">
+                  <input id="home-testimonials-title" placeholder="Título da seção de depoimentos" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                  <input id="home-testimonials-description" placeholder="Texto curto da seção" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                </div>
+                <div id="home-testimonials-list" class="space-y-3"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <button type="submit" class="rounded-2xl bg-brandPrimary text-white py-3 px-6 font-bold">Salvar Home</button>
+              <button id="reset-home-btn" type="button" class="rounded-2xl border border-black/10 py-3 px-6 font-bold">Restaurar padrão no formulário</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+<section id="settings" class="tab-panel space-y-6">
+        <div class="rounded-[2rem] bg-white border border-black/5 p-6 shadow-soft max-w-6xl">
+          <div class="flex items-start gap-3 mb-6">
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <h2 class="font-serif text-2xl font-bold">Centro de controle</h2>
+                <div class="tooltip-wrap relative">
+                  <button type="button" class="w-6 h-6 rounded-full bg-brandBg border border-black/10 text-xs font-bold">?</button>
+                  <div class="tooltip-box absolute z-20 top-8 left-0 w-80 rounded-2xl bg-brandDark text-white text-xs leading-relaxed p-4 shadow-2xl">Aqui ficam os links e mensagens globais do site. Eles alimentam botões gerais, CTA do hero, CTA da seção de contato e a mensagem enviada pelos produtos no catálogo.</div>
+                </div>
+              </div>
+              <p class="text-sm text-black/55 mt-2">Agora as configurações estão separadas por função para ficar claro o que cada campo controla.</p>
+            </div>
+          </div>
+
+          <form id="settings-form" class="space-y-5">
+            <details class="admin-accordion" open>
+              <summary>
+                <span>
+                  <span class="block font-serif text-xl">Links globais</span>
+                  <span class="block text-xs text-black/45 font-semibold mt-1">WhatsApp, Instagram, canal e URL do site.</span>
+                </span>
+              </summary>
+              <div class="admin-accordion__body">
+                <div class="grid md:grid-cols-2 gap-4">
+                  <div><label class="block text-sm font-semibold mb-2">WhatsApp principal</label><input id="setting-whatsapp" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="5581..."></div>
+                  <div><label class="block text-sm font-semibold mb-2">Instagram</label><input id="setting-instagram" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="https://instagram.com/..."></div>
+                  <div><label class="block text-sm font-semibold mb-2">Canal do WhatsApp</label><input id="setting-channel" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary"></div>
+                  <div><label class="block text-sm font-semibold mb-2">URL do site</label><input id="setting-siteurl" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary"></div>
+                </div>
+              </div>
+            </details>
+
+            <details class="admin-accordion">
+              <summary>
+                <span>
+                  <span class="block font-serif text-xl">Mensagens e textos dos botões</span>
+                  <span class="block text-xs text-black/45 font-semibold mt-1">Hero, CTAs gerais e mensagem de produto.</span>
+                </span>
+              </summary>
+              <div class="admin-accordion__body">
+                <div class="grid md:grid-cols-2 gap-4">
+                  <div><label class="block text-sm font-semibold mb-2">Texto do botão principal do hero</label><input id="setting-hero-primary-label" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary"></div>
+                  <div><label class="block text-sm font-semibold mb-2">Link da página de catálogos ativos</label><input id="setting-catalogos-url" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="https://cabanacriativa.com.br/catalogos"></div>
+                  <div><label class="block text-sm font-semibold mb-2">Texto do botão WhatsApp do hero</label><input id="setting-hero-secondary-label" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary"></div>
+                  <div><label class="block text-sm font-semibold mb-2">Texto do botão da seção de contato</label><input id="setting-section-whatsapp-label" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary"></div>
+                  <div><label class="block text-sm font-semibold mb-2">Mensagem padrão geral do WhatsApp</label><input id="setting-defaultmsg" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary"></div>
+                  <div class="md:col-span-2"><label class="block text-sm font-semibold mb-2">Mensagem do botão WhatsApp do hero / CTAs gerais</label><textarea id="setting-hero-secondary-msg" rows="3" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary"></textarea></div>
+                  <div class="md:col-span-2"><label class="block text-sm font-semibold mb-2">Mensagem do produto no catálogo</label><textarea id="setting-product-msg-template" rows="5" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary"></textarea><p class="text-xs text-black/50 mt-2">Você pode usar <strong>{{produto}}</strong> e <strong>{{link}}</strong>.</p></div>
+                </div>
+              </div>
+            </details>
+
+            <div class="flex flex-wrap gap-3">
+              <button type="submit" class="rounded-2xl bg-brandPrimary text-white py-3 px-6 font-bold">Salvar centro de controle</button>
+              <button id="preview-whatsapp-btn" type="button" class="rounded-2xl border border-black/10 py-3 px-6 font-bold">Testar link geral</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+            <section id="catalogos" class="tab-panel space-y-6">
+        <div class="rounded-[2rem] bg-white border border-black/5 p-6 shadow-soft">
+          <div class="flex flex-col xl:flex-row xl:items-start xl:justify-between gap-5 mb-6">
+            <div>
+              <p class="text-xs uppercase tracking-[0.22em] text-brandGreen font-bold mb-2">Site público</p>
+              <h2 class="font-serif text-3xl font-bold">Catálogos online</h2>
+              <p class="text-sm text-black/55 mt-2 max-w-2xl">Controle a página /catalogos, campanhas, capas, PDF opcional, WhatsApp e comportamento visual dos catálogos modulares.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button id="new-catalogo-btn" type="button" class="rounded-2xl bg-brandPrimary text-white px-5 py-3 font-bold">Novo catálogo</button>
+              <button id="save-catalog-global-settings" type="button" class="rounded-2xl border border-black/10 px-5 py-3 font-bold hover:bg-black/5">Salvar globais</button>
+            </div>
+          </div>
+
+          <details class="admin-accordion mb-6" open><summary><span><span class="block text-xs uppercase tracking-[0.22em] text-brandGreen font-bold mb-1">Configurações globais</span><span class="block font-serif text-2xl font-bold">Página /catalogos</span><span class="block text-sm text-black/55 mt-1">Textos e comportamento geral da página pública.</span></span></summary><div class="admin-accordion__body">
+            <div class="mb-4">
+              <p class="text-xs uppercase tracking-[0.22em] text-brandGreen font-bold mb-1">Configurações globais</p>
+              <h3 class="font-serif text-2xl font-bold">Página /catalogos</h3>
+              <p class="text-sm text-black/55 mt-1">Esses campos controlam os textos e comportamento geral da página pública.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-4">
+              <label class="block">
+                <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Título da página</span>
+                <input id="catalog-page-title" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3" placeholder="Catálogos Online">
+              </label>
+              <label class="block">
+                <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Subtítulo/descrição</span>
+                <input id="catalog-page-subtitle" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3" placeholder="Navegue por campanhas e produtos disponíveis.">
+              </label>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-4 mt-4">
+              <label class="block">
+                <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Texto botão principal</span>
+                <input id="catalog-main-button-text" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3" placeholder="Ver catálogos online">
+              </label>
+              <label class="block">
+                <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Link botão principal</span>
+                <input id="catalog-main-button-link" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3" placeholder="#catalogos">
+              </label>
+              <label class="block">
+                <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">CTA inferior</span>
+                <input id="catalog-footer-cta" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3" placeholder="Gostou de algo? Fale conosco.">
+              </label>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-4 mt-4">
+              <label class="block">
+                <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Texto “Voltar ao site”</span>
+                <input id="catalog-back-button-text" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3" placeholder="Voltar ao site">
+              </label>
+              <label class="block">
+                <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Link “Voltar ao site”</span>
+                <input id="catalog-back-button-link" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3" placeholder="/">
+              </label>
+              <label class="block">
+                <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Texto botão WhatsApp</span>
+                <input id="catalog-whatsapp-button-text" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3" placeholder="WhatsApp">
+              </label>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-4 mt-4">
+              <label class="block">
+                <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">WhatsApp padrão</span>
+                <input id="catalog-whatsapp-number" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3" placeholder="5581999999999">
+              </label>
+              <label class="block">
+                <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Link manual do WhatsApp/opcional</span>
+                <input id="catalog-whatsapp-link" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3" placeholder="https://wa.me/...">
+              </label>
+            </div>
+
+            <label class="block mt-4">
+              <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Mensagem padrão do WhatsApp</span>
+              <textarea id="catalog-whatsapp-message" rows="3" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3" placeholder="Olá! Vim pelo catálogo online e gostaria de mais informações."></textarea>
+            </label>
+
+            <label class="block mt-4">
+              <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Mensagem do botão individual do item</span>
+              <textarea id="catalog-item-whatsapp-message" rows="5" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3" placeholder="Use {catalogo}, {item}, {descricao}, {valor}, {link}"></textarea>
+              <p class="text-xs text-black/45 mt-2">Variáveis: {catalogo}, {item}, {descricao}, {valor}, {link}</p>
+            </label>
+
+            <label class="flex items-center gap-3 rounded-2xl border border-black/10 px-4 py-3 mt-4 bg-white">
+              <input id="catalog-featured-pulse" type="checkbox">
+              <span class="text-sm font-semibold">Ativar efeito pulsante em catálogos destacados</span>
+            </label>
+          </div>
+
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-4">
+            <div>
+              <h3 class="font-serif text-2xl font-bold">Catálogos cadastrados</h3>
+              <p class="text-sm text-black/55">Clique em editar para abrir o pop-up completo de edição.</p>
+            </div>
+            <input id="catalogo-search" placeholder="Buscar catálogo..." class="rounded-2xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-brandPrimary" />
+          </div>
+
+          <div id="catalogos-list" class="space-y-3"></div>
+        </div>
+
+        <div id="catalogo-modal" class="fixed inset-0 z-[120] hidden">
+          <div class="absolute inset-0 bg-black/45 backdrop-blur-sm" data-close-catalogo-modal></div>
+          <div class="relative max-w-5xl mx-auto my-6 bg-white rounded-[2rem] shadow-2xl border border-black/5 max-h-[92vh] overflow-y-auto">
+            <div class="sticky top-0 bg-white/95 backdrop-blur border-b border-black/5 rounded-t-[2rem] p-5 flex items-center justify-between gap-4 z-10">
+              <div>
+                <p class="text-xs uppercase tracking-[0.22em] text-brandGreen font-bold">Editar catálogo</p>
+                <h3 class="font-serif text-3xl font-bold">Controle completo do catálogo</h3>
+              </div>
+              <button type="button" class="rounded-full w-12 h-12 bg-brandBg text-xl font-bold" data-close-catalogo-modal>×</button>
+            </div>
+
+            <form id="catalogo-form" class="p-6 space-y-5">
+              <input type="hidden" id="catalogo-id" />
+
+              <div class="grid lg:grid-cols-2 gap-4">
+                <label class="block">
+                  <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Nome do catálogo</span>
+                  <input id="catalogo-nome" required class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="Ex: Dia das Mães">
+                </label>
+                <label class="block">
+                  <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Slug</span>
+                  <input id="catalogo-slug" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="dia-das-maes">
+                </label>
+              </div>
+
+              <div class="grid lg:grid-cols-2 gap-4">
+                <label class="block">
+                  <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Categoria/Campanha</span>
+                  <input id="catalogo-categoria" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="Ex: Dia das Mães">
+                </label>
+                <label class="block">
+                  <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Ordem</span>
+                  <input id="catalogo-order" type="number" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="0">
+                </label>
+              </div>
+
+              <label class="block">
+                <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Descrição</span>
+                <textarea id="catalogo-descricao" rows="4" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="Descrição comercial do catálogo."></textarea>
+              </label>
+
+              <div class="grid lg:grid-cols-2 gap-4">
+                <label class="block">
+                  <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Imagem de capa</span>
+                  <input id="catalogo-imagem" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="https://...">
+                </label>
+                <label class="block">
+                  <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">PDF pronto opcional</span>
+                  <input id="catalogo-pdf" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="/catalogos/arquivo.pdf ou https://...">
+                </label>
+              </div>
+
+              <div class="grid lg:grid-cols-2 gap-4">
+                <label class="block">
+                  <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Texto do botão</span>
+                  <input id="catalogo-botao" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="Ver catálogo online">
+                </label>
+                <label class="block">
+                  <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">WhatsApp direto deste catálogo</span>
+                  <input id="catalogo-whatsapp" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="5581999999999">
+                </label>
+              </div>
+
+              <label class="block">
+                <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Mensagem WhatsApp do catálogo</span>
+                <textarea id="catalogo-msg" rows="4" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="Olá! Tenho interesse neste catálogo."></textarea>
+              </label>
+
+              <div class="grid lg:grid-cols-3 gap-4">
+                <label class="block">
+                  <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Status</span>
+                  <select id="catalogo-status" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                    <option value="published">Publicado</option>
+                    <option value="draft">Rascunho</option>
+                    <option value="inactive">Inativo</option>
+                    <option value="archived">Encerrado</option>
+                  </select>
+                </label>
+                <label class="flex items-center gap-3 rounded-2xl border border-black/10 px-4 py-3 mt-6">
+                  <input id="catalogo-featured" type="checkbox">
+                  <span class="text-sm font-semibold">Destacar</span>
+                </label>
+                <label class="flex items-center gap-3 rounded-2xl border border-black/10 px-4 py-3 mt-6">
+                  <input id="catalogo-hide-pdf" type="checkbox">
+                  <span class="text-sm font-semibold">Ocultar PDF pronto</span>
+                </label>
+              </div>
+
+              <div class="rounded-3xl bg-brandBg border border-black/5 p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                  <div>
+                    <p class="font-bold text-lg">Páginas / imagens do catálogo</p>
+                    <p class="text-sm text-black/55">Monte o catálogo página por página usando links de imagem. O PDF gerado usa essas páginas.</p>
+                  </div>
+                  <button type="button" id="add-catalog-page-btn" class="rounded-2xl bg-white border border-black/10 px-4 py-3 text-sm font-bold">Adicionar página</button>
+                </div>
+                <div id="catalog-pages-list" class="space-y-3"></div>
+                <p class="text-xs text-black/45 mt-3">Upload direto de arquivo entra na próxima fase com Firebase Storage. Nesta fase, use link de imagem hospedado.</p>
+              </div>
+
+              <div class="rounded-3xl bg-brandBg border border-black/5 p-5">
+                <p class="font-bold mb-2">Produtos vinculados</p>
+                <p class="text-sm text-black/55">Além das páginas manuais, o catálogo online também tenta vincular produtos por categoria, slug ou campos catalogoId/catalogoSlug.</p>
+              </div>
+
+              <div class="flex flex-col sm:flex-row justify-end gap-3 pt-3">
+                <button type="button" class="rounded-2xl border border-black/10 px-6 py-3 font-bold" data-close-catalogo-modal>Cancelar</button>
+                <button type="button" id="delete-catalogo-btn" class="rounded-2xl border border-red-200 text-red-600 px-6 py-3 font-bold">Excluir</button>
+                <button type="submit" class="rounded-2xl bg-brandPrimary text-white px-8 py-3 font-bold">Salvar catálogo</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+<section id="campaigns" class="tab-panel space-y-6">
+        <div class="grid xl:grid-cols-[430px,1fr] gap-6">
+          <div class="rounded-[2rem] bg-white border border-black/5 p-6 shadow-soft">
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <div>
+                <p class="text-xs uppercase tracking-[0.22em] text-brandGreen font-bold mb-2">Central comercial</p>
+                <h2 class="font-serif text-2xl font-bold">Campanha</h2>
+                <p class="text-sm text-black/55 mt-2">Crie mensagens sazonais prontas para WhatsApp, catálogos e ações comerciais.</p>
+              </div>
+              <button id="new-campaign-btn" class="text-sm font-semibold text-brandPrimary">Nova</button>
+            </div>
+
+            <form id="campaign-form" class="space-y-4">
+              <input type="hidden" id="campaign-id" />
+
+              <div>
+                <label class="block text-sm font-semibold mb-2">Título da campanha</label>
+                <input id="campaign-title" required class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="Ex: Dia das Mães 2026" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Slug</label>
+                  <input id="campaign-slug" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="dia-das-maes" />
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Status</label>
+                  <select id="campaign-status" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                    <option value="active">Ativa</option>
+                    <option value="draft">Rascunho</option>
+                    <option value="paused">Pausada</option>
+                    <option value="archived">Arquivada</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-sm font-semibold mb-2">WhatsApp destino</label>
+                  <input id="campaign-phone" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="Ex: 5581999999999 ou vazio" />
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Link de apoio</label>
+                  <input id="campaign-link" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="https://..." />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold mb-2">Mensagem pronta</label>
+                <textarea id="campaign-message" required rows="8" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="Escreva a mensagem da campanha para copiar ou abrir no WhatsApp."></textarea>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <button type="submit" class="rounded-2xl bg-brandPrimary text-white py-3 font-bold">Salvar campanha</button>
+                <button id="delete-campaign-btn" type="button" class="rounded-2xl border border-red-200 text-red-600 py-3 font-bold">Excluir</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="rounded-[2rem] bg-white border border-black/5 p-6 shadow-soft">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
+              <div>
+                <h2 class="font-serif text-2xl font-bold">Campanhas cadastradas</h2>
+                <p class="text-sm text-black/55 mt-1">Use pelo celular para copiar, abrir WhatsApp ou pausar campanhas.</p>
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <input id="campaign-search" placeholder="Buscar campanha..." class="rounded-2xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-brandPrimary" />
+                <select id="campaign-filter-status" class="rounded-2xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-brandPrimary">
+                  <option value="all">Todos</option>
+                  <option value="active">Ativas</option>
+                  <option value="draft">Rascunhos</option>
+                  <option value="paused">Pausadas</option>
+                  <option value="archived">Arquivadas</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="rounded-3xl bg-brandBg border border-black/5 p-5 mb-5">
+              <p class="font-semibold mb-1">Uso rápido na viagem</p>
+              <p class="text-sm text-black/60 leading-relaxed">Abra pelo celular, toque em copiar mensagem ou abrir WhatsApp. O texto fica salvo no painel e pode ser ajustado sem subir novo código.</p>
+            </div>
+
+            <div id="campaigns-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="gestao-quotes" class="tab-panel space-y-6">
+        <div class="rounded-[2rem] bg-white border border-black/5 p-6 shadow-soft">
+          <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-6">
+            <div>
+              <p class="text-xs uppercase tracking-[0.22em] text-brandGreen font-bold mb-2">Gestão de Personalizados</p>
+              <h2 class="font-serif text-3xl font-bold">Orçamentos do Gestão</h2>
+              <p class="text-sm text-black/55 mt-2 max-w-2xl">Controle global dos status e mensagens rápidas usadas no app Gestão. Edite aqui para não precisar alterar código.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button id="gestao-quotes-add-status" type="button" class="rounded-2xl border border-black/10 px-4 py-3 font-semibold hover:bg-black/5">Adicionar status</button>
+              <button id="gestao-quotes-save" type="button" class="rounded-2xl bg-brandPrimary text-white px-5 py-3 font-bold">Salvar configurações</button>
+            </div>
+          </div>
+
+          <div class="rounded-3xl bg-brandBg border border-black/5 p-5 mb-5">
+            <p class="font-semibold mb-1">Como funciona</p>
+            <p class="text-sm text-black/60 leading-relaxed">Cada status pode ter nome, título, explicação, texto do botão e mensagem de WhatsApp. Use variáveis: <strong>{cliente}</strong>, <strong>{produto}</strong> e <strong>{site}</strong>.</p>
+          </div>
+
+          <div class="rounded-3xl border border-black/5 bg-brandBg p-5 mb-5">
+            <div class="mb-4">
+              <p class="text-xs uppercase tracking-[0.22em] text-brandGreen font-bold mb-1">Mensagens globais</p>
+              <h3 class="font-serif text-2xl font-bold">WhatsApp e PDF</h3>
+              <p class="text-sm text-black/55 mt-1">Esses textos viram padrão global para novos orçamentos e mensagens automáticas.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-4">
+              <label class="block">
+                <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Cabeçalho WhatsApp</span>
+                <input id="gestao-quote-whatsapp-header" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3" placeholder="Ex: ✨ *ORÇAMENTO PERSONALIZADO* ✨">
+              </label>
+              <label class="block">
+                <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">CTA final WhatsApp</span>
+                <input id="gestao-quote-whatsapp-footer" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3" placeholder="Ex: Para confirmar seu pedido, responda esta mensagem!">
+              </label>
+            </div>
+
+            <label class="block mt-4">
+              <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Mensagem principal do WhatsApp</span>
+              <textarea id="gestao-quote-whatsapp-template" rows="7" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3" placeholder="Use {cliente}, {produto}, {itens}, {total}, {unitario}, {prazo}, {incluso}, {observacoes}"></textarea>
+            </label>
+
+            <div class="grid lg:grid-cols-2 gap-4 mt-4">
+              <label class="block">
+                <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Subtítulo global do PDF</span>
+                <input id="gestao-quote-pdf-subtitle" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3" placeholder="Ex: Ateliê de papelaria personalizada">
+              </label>
+              <label class="block">
+                <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Mensagem final/rodapé global do PDF</span>
+                <input id="gestao-quote-pdf-footer" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3" placeholder="Ex: Obrigada por confiar no nosso trabalho artesanal.">
+              </label>
+            </div>
+
+            <p class="text-xs text-black/45 mt-3">Variáveis do WhatsApp: {cliente}, {clienteLinha}, {produto}, {itens}, {total}, {unitario}, {prazo}, {incluso}, {observacoes}, {empresa}, {site}</p>
+          </div>
+
+          <div class="mb-3">
+            <p class="text-xs uppercase tracking-[0.22em] text-brandGreen font-bold mb-1">Status e mensagens rápidas</p>
+            <h3 class="font-serif text-2xl font-bold">Fluxo do orçamento</h3>
+          </div>
+
+          <div id="gestao-quotes-status-list" class="space-y-4"></div>
+        </div>
+      </section>
+
+      <section id="gestao-users" class="tab-panel space-y-6">
+        <div class="rounded-[2rem] bg-white border border-black/5 p-6 shadow-soft">
+          <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 mb-6">
+            <div>
+              <p class="text-xs uppercase tracking-[0.22em] text-brandGreen font-bold mb-2">Gestão de Personalizados</p>
+              <h2 class="font-serif text-3xl font-bold">Usuários e planos</h2>
+              <p class="text-sm text-black/55 mt-2 max-w-3xl">Altere o plano de uma conta para testar limites, desbloqueios e experiência do aplicativo sem mexer manualmente no Firebase.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <input id="gestao-user-search" placeholder="Buscar nome, e-mail, WhatsApp, ID ou plano..." class="rounded-2xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-brandPrimary min-w-[280px]" />
+              <select id="gestao-plan-filter" class="rounded-2xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-brandPrimary">
+                <option value="all">Todos os planos</option>
+                <option value="free">Free</option>
+                <option value="essential">Essencial</option>
+                <option value="professional">Profissional</option>
+                <option value="premium">Premium</option>
+              </select>
+              <select id="gestao-role-filter" class="rounded-2xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-brandPrimary">
+                <option value="all">Todos os papéis</option>
+                <option value="user">Usuário</option>
+                <option value="admin">Admin</option>
+                <option value="super_admin">Super admin</option>
+              </select>
+              <select id="gestao-user-order" class="rounded-2xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-brandPrimary">
+                <option value="recent">Mais recentes</option>
+                <option value="oldest">Mais antigos</option>
+                <option value="name">Nome A-Z</option>
+                <option value="plan">Plano</option>
+              </select>
+              <button id="new-gestao-user-btn" type="button" class="rounded-2xl bg-brandPrimary text-white px-4 py-3 text-sm font-semibold">Cadastrar usuário (UID)</button>
+              <button id="refresh-users-btn" type="button" class="rounded-2xl bg-brandBg border border-black/5 px-4 py-3 text-sm font-semibold">Atualizar usuários</button>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-4 gap-4 mb-6">
+            <div class="rounded-3xl bg-brandBg p-5 border border-black/5">
+              <p class="text-xs uppercase tracking-[0.2em] text-black/45 font-bold">Free</p>
+              <p id="gestao-count-free" class="text-3xl font-bold mt-2">0</p>
+            </div>
+            <div class="rounded-3xl bg-brandBg p-5 border border-black/5">
+              <p class="text-xs uppercase tracking-[0.2em] text-black/45 font-bold">Essencial</p>
+              <p id="gestao-count-essential" class="text-3xl font-bold mt-2">0</p>
+            </div>
+            <div class="rounded-3xl bg-brandBg p-5 border border-black/5">
+              <p class="text-xs uppercase tracking-[0.2em] text-black/45 font-bold">Profissional</p>
+              <p id="gestao-count-professional" class="text-3xl font-bold mt-2">0</p>
+            </div>
+            <div class="rounded-3xl bg-brandBg p-5 border border-black/5">
+              <p class="text-xs uppercase tracking-[0.2em] text-black/45 font-bold">Premium</p>
+              <p id="gestao-count-premium" class="text-3xl font-bold mt-2">0</p>
+            </div>
+          </div>
+
+          <div class="rounded-3xl bg-brandBg border border-black/5 p-5 mb-5">
+            <p class="font-semibold mb-1">Como usar</p>
+            <p class="text-sm text-black/60 leading-relaxed">Todo documento em <strong>users</strong> aparece aqui. Usuários que existem apenas no Firebase Authentication precisam ser cadastrados aqui pelo UID para aparecerem no painel.</p>
+          </div>
+
+          <div id="gestao-users-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <section id="quote-templates" class="tab-panel space-y-6">
+        <div class="grid xl:grid-cols-[430px,1fr] gap-6">
+          <div class="rounded-[2rem] bg-white border border-black/5 p-6 shadow-soft">
+            <div class="flex items-start justify-between gap-4 mb-5">
+              <div>
+                <p class="text-xs uppercase tracking-[0.22em] text-brandGreen font-bold mb-2">Gestão de Personalizados</p>
+                <h2 class="font-serif text-2xl font-bold">Template inteligente</h2>
+                <p class="text-sm text-black/55 mt-2">Crie modelos reutilizáveis para WhatsApp, PDF, campanhas e status.</p>
+              </div>
+              <button id="new-quote-template-btn" type="button" class="text-sm font-semibold text-brandPrimary">Novo</button>
+            </div>
+
+            <form id="quote-template-form" class="space-y-4">
+              <input type="hidden" id="quote-template-id" />
+
+              <div>
+                <label class="block text-sm font-semibold mb-2">Nome do template</label>
+                <input id="quote-template-name" required class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="Ex: Premium Dia das Mães" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Tipo</label>
+                  <select id="quote-template-type" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                    <option value="whatsapp">WhatsApp</option>
+                    <option value="pdf">PDF</option>
+                    <option value="campaign">Campanha</option>
+                    <option value="status">Status</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Categoria</label>
+                  <select id="quote-template-category" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                    <option value="formal">Formal</option>
+                    <option value="premium">Premium</option>
+                    <option value="rapido">Rápido</option>
+                    <option value="delicado">Delicado</option>
+                    <option value="corporativo">Corporativo</option>
+                    <option value="cobranca">Cobrança</option>
+                    <option value="pos-venda">Pós-venda</option>
+                    <option value="sazonal">Sazonal</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Status</label>
+                  <select id="quote-template-status" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary">
+                    <option value="active">Ativo</option>
+                    <option value="draft">Rascunho</option>
+                    <option value="paused">Pausado</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Ordem</label>
+                  <input id="quote-template-order" type="number" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="0" />
+                </div>
+              </div>
+
+              <label class="flex items-center gap-3 rounded-2xl border border-black/10 px-4 py-3">
+                <input id="quote-template-default" type="checkbox" class="w-4 h-4" />
+                <span class="text-sm font-semibold">Definir como template padrão deste tipo</span>
+              </label>
+
+              <div>
+                <label class="block text-sm font-semibold mb-2">Conteúdo</label>
+                <textarea id="quote-template-content" required rows="10" class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="Use variáveis: {cliente}, {produto}, {itens}, {total}, {prazo}, {empresa}, {site}"></textarea>
+                <p class="text-xs text-black/45 mt-2 leading-relaxed">Variáveis úteis: {cliente}, {produto}, {itens}, {total}, {unitario}, {prazo}, {empresa}, {site}, {telefone}, {pix}, {instagram}, {status}.</p>
+              </div>
+
+              <div class="rounded-3xl bg-brandBg border border-black/5 p-4">
+                <div class="flex items-center justify-between gap-3 mb-3">
+                  <div>
+                    <p class="text-xs uppercase tracking-[0.18em] text-brandGreen font-bold">Preview em tempo real</p>
+                    <p class="text-sm text-black/55">Simulação com dados fictícios.</p>
+                  </div>
+                  <button id="copy-quote-template-preview" type="button" class="rounded-2xl bg-white border border-black/10 px-4 py-2 text-sm font-bold">Copiar preview</button>
+                </div>
+
+                <div id="quote-template-preview" class="rounded-3xl bg-[#232323] text-white p-5 whitespace-pre-wrap text-sm leading-relaxed min-h-[180px] border border-white/10"></div>
+                <div id="quote-template-vars" class="mt-3 flex flex-wrap gap-2 text-xs"></div>
+              </div>
+
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button type="submit" class="flex-1 rounded-2xl bg-brandPrimary text-white py-3 font-bold">Salvar template</button>
+                <button id="delete-quote-template-btn" type="button" class="rounded-2xl border border-red-200 text-red-600 px-5 py-3 font-bold">Excluir</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="rounded-[2rem] bg-white border border-black/5 p-6 shadow-soft">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
+              <div>
+                <h2 class="font-serif text-2xl font-bold">Biblioteca de templates</h2>
+                <p class="text-sm text-black/55 mt-1">Modelos reutilizáveis para campanhas, PDF, WhatsApp e status.</p>
+              </div>
+              <div class="grid sm:grid-cols-3 gap-2">
+                <input id="quote-template-search" placeholder="Buscar..." class="rounded-2xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-brandPrimary" />
+                <select id="quote-template-filter-type" class="rounded-2xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-brandPrimary">
+                  <option value="all">Todos os tipos</option>
+                  <option value="whatsapp">WhatsApp</option>
+                  <option value="pdf">PDF</option>
+                  <option value="campaign">Campanha</option>
+                  <option value="status">Status</option>
+                </select>
+                <select id="quote-template-filter-status" class="rounded-2xl border border-black/10 px-4 py-3 text-sm outline-none focus:border-brandPrimary">
+                  <option value="all">Todos</option>
+                  <option value="active">Ativos</option>
+                  <option value="draft">Rascunhos</option>
+                  <option value="paused">Pausados</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="rounded-3xl bg-brandBg border border-black/5 p-5 mb-5">
+              <p class="font-semibold mb-1">Base para automações futuras</p>
+              <p class="text-sm text-black/60 leading-relaxed">Esta biblioteca não altera o fluxo atual sozinha. Ela cria a base para seleção rápida, preview, campanhas sazonais e templates por plano nas próximas fases.</p>
+            </div>
+
+            <div id="quote-templates-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="backup" class="tab-panel space-y-6">
+        <div class="grid xl:grid-cols-[1fr,1fr] gap-6">
+          <div class="rounded-[2rem] bg-white border border-black/5 p-6 shadow-soft">
+            <div class="flex items-center gap-2 mb-3">
+              <h2 class="font-serif text-2xl font-bold">Exportar backup</h2>
+              <div class="tooltip-wrap relative">
+                <button type="button" class="w-6 h-6 rounded-full bg-brandBg border border-black/10 text-xs font-bold">?</button>
+                <div class="tooltip-box absolute z-20 top-8 left-0 w-80 rounded-2xl bg-brandDark text-white text-xs leading-relaxed p-4 shadow-2xl">O backup exporta um JSON completo com <strong>produtos</strong>, <strong>categorias</strong>, <strong>catálogos</strong> e <strong>configurações do site</strong> e <strong>home editável</strong>.</div>
+              </div>
+            </div>
+            <p class="text-sm text-black/60 mb-5">Recomendado antes de mudanças maiores no catálogo.</p>
+            <div class="rounded-3xl bg-brandBg border border-black/5 p-5 mb-5">
+              <p class="text-sm font-semibold mb-2">O que vai no arquivo JSON</p>
+              <ul class="text-sm text-black/60 space-y-1">
+                <li>• produtos</li>
+                <li>• categorias</li>
+                <li>• catálogos</li>
+                <li>• configuracoesSite</li>
+              </ul>
+            </div>
+            <button id="export-backup-btn" class="rounded-2xl bg-brandPrimary text-white py-3 px-6 font-bold">Exportar backup completo</button>
+          </div>
+
+          <div class="rounded-[2rem] bg-white border border-black/5 p-6 shadow-soft">
+            <div class="flex items-center gap-2 mb-3">
+              <h2 class="font-serif text-2xl font-bold">Importar backup</h2>
+              <div class="tooltip-wrap relative">
+                <button type="button" class="w-6 h-6 rounded-full bg-brandBg border border-black/10 text-xs font-bold">?</button>
+                <div class="tooltip-box absolute z-20 top-8 left-0 w-80 rounded-2xl bg-brandDark text-white text-xs leading-relaxed p-4 shadow-2xl">A restauração apaga e recria as coleções do snapshot importado. Use somente backups válidos da Cabana Criativa.</div>
+              </div>
+            </div>
+            <p class="text-sm text-black/60 mb-5">Esse processo restaura o sistema inteiro.</p>
+            <input id="import-backup-file" type="file" accept="application/json" class="block w-full rounded-2xl border border-black/10 px-4 py-3 mb-4" />
+            <button id="import-backup-btn" class="rounded-2xl border border-black/10 py-3 px-6 font-bold">Importar e restaurar</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="toast" class="hidden fixed right-5 bottom-5 rounded-2xl px-5 py-4 text-sm font-semibold shadow-2xl z-50"></div>
+    </main>
+  </div>
+
+<script type="module" src="./js/admin/painel-app.js"></script>
+</body>
+</html>
+      <div class="rounded-[2rem] bg-white border border-black/5 p-6 shadow-soft mb-6">
+        <div class="mb-5">
+          <p class="text-xs uppercase tracking-[0.22em] text-brandGreen font-bold mb-2">Configurações globais</p>
+          <h2 class="font-serif text-2xl font-bold">Catálogo Online Modular</h2>
+          <p class="text-sm text-black/55 mt-2">Controle os textos globais e comportamento da página /catalogos.</p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-4">
+          <label class="block">
+            <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Título da página</span>
+            <input id="catalog-page-title" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3">
+          </label>
+
+          <label class="block">
+            <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Subtítulo/descrição</span>
+            <input id="catalog-page-subtitle" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3">
+          </label>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-4 mt-4">
+          <label class="block">
+            <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Texto botão principal</span>
+            <input id="catalog-main-button-text" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3">
+          </label>
+
+          <label class="block">
+            <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">WhatsApp padrão</span>
+            <input id="catalog-whatsapp-number" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3">
+          </label>
+        </div>
+
+        <label class="block mt-4">
+          <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">Mensagem padrão do WhatsApp</span>
+          <textarea id="catalog-whatsapp-message" rows="4" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3"></textarea>
+        </label>
+
+        <div class="grid lg:grid-cols-2 gap-4 mt-4">
+          <label class="flex items-center gap-3 rounded-2xl border border-black/10 px-4 py-3">
+            <input id="catalog-featured-pulse" type="checkbox">
+            <span class="text-sm font-semibold">Ativar efeito pulsante em destaque</span>
+          </label>
+
+          <label class="block">
+            <span class="text-xs uppercase tracking-[0.18em] text-black/45 font-bold">CTA inferior</span>
+            <input id="catalog-footer-cta" class="mt-2 w-full rounded-2xl border border-black/10 px-4 py-3">
+          </label>
+        </div>
+
+        <div class="flex justify-end mt-5">
+          <button id="save-catalog-global-settings" class="rounded-2xl bg-brandPrimary text-white px-6 py-3 font-bold">
+            Salvar configurações globais
+          </button>
+        </div>
+      </div>
+
+

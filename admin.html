@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cabana Admin | Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandPrimary: '#CD6839',
+            brandBg: '#FDF8F3',
+            brandGreen: '#8C9F80',
+            brandDark: '#333333',
+          },
+          fontFamily: {
+            serif: ['Playfair Display', 'serif'],
+            sans: ['Montserrat', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-brandBg font-sans text-brandDark">
+  <main class="min-h-screen grid lg:grid-cols-2">
+    <section class="hidden lg:flex flex-col justify-between p-12 bg-white border-r border-black/5">
+      <div>
+        <div class="flex items-center gap-3 mb-12">
+          <div class="w-12 h-12 rounded-full bg-brandPrimary/10 border border-brandPrimary/20 flex items-center justify-center text-brandPrimary font-bold">CC</div>
+          <div>
+            <p class="font-serif text-2xl font-bold text-brandPrimary leading-none">Cabana</p>
+            <p class="text-[11px] uppercase tracking-[0.28em] text-brandGreen font-semibold">Admin Suite</p>
+          </div>
+        </div>
+
+        <p class="inline-flex items-center gap-2 rounded-full bg-brandGreen/10 text-brandGreen px-4 py-1.5 text-xs font-bold uppercase tracking-[0.22em] mb-6">Painel administrativo</p>
+        <h1 class="font-serif text-5xl leading-tight font-bold max-w-xl mb-5">Controle seu catálogo hoje e prepare a base da calculadora de amanhã.</h1>
+        <p class="max-w-xl text-lg text-black/65 leading-relaxed">Login administrativo com Firebase Auth, preparado para produtos, categorias, usuários, materiais, templates e assinatura futura.</p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4">
+        <div class="rounded-3xl bg-brandBg p-5 border border-black/5">
+          <p class="text-sm font-bold">Produtos</p>
+          <p class="text-xs text-black/60 mt-1">CRUD completo</p>
+        </div>
+        <div class="rounded-3xl bg-brandBg p-5 border border-black/5">
+          <p class="text-sm font-bold">Usuários</p>
+          <p class="text-xs text-black/60 mt-1">Planos e acesso</p>
+        </div>
+        <div class="rounded-3xl bg-brandBg p-5 border border-black/5">
+          <p class="text-sm font-bold">Calculadora</p>
+          <p class="text-xs text-black/60 mt-1">Base escalável</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="flex items-center justify-center p-6 md:p-10">
+      <div class="w-full max-w-md rounded-[2rem] bg-white shadow-2xl border border-black/5 p-7 md:p-8">
+        <div class="lg:hidden flex items-center gap-3 mb-8">
+          <div class="w-11 h-11 rounded-full bg-brandPrimary/10 border border-brandPrimary/20 flex items-center justify-center text-brandPrimary font-bold">CC</div>
+          <div>
+            <p class="font-serif text-2xl font-bold text-brandPrimary leading-none">Cabana</p>
+            <p class="text-[11px] uppercase tracking-[0.28em] text-brandGreen font-semibold">Admin Suite</p>
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <p class="text-sm uppercase tracking-[0.22em] text-brandGreen font-bold mb-2">Acesso restrito</p>
+          <h2 class="font-serif text-3xl font-bold mb-2">Entrar no painel</h2>
+          <p class="text-sm text-black/60">Use seu e-mail e senha de administrador.</p>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="email" class="block text-sm font-semibold mb-2">E-mail</label>
+            <input id="email" name="email" type="email" required class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="voce@exemplo.com" />
+          </div>
+          <div>
+            <label for="password" class="block text-sm font-semibold mb-2">Senha</label>
+            <input id="password" name="password" type="password" required class="w-full rounded-2xl border border-black/10 px-4 py-3.5 outline-none focus:border-brandPrimary" placeholder="********" />
+          </div>
+          <div class="flex items-center justify-between text-sm">
+            <label class="inline-flex items-center gap-2 text-black/65">
+              <input id="remember" type="checkbox" class="rounded border-black/20">
+              Manter conectado
+            </label>
+            <button type="button" id="forgot-password" class="text-brandPrimary font-semibold">Esqueci minha senha</button>
+          </div>
+          <button id="submit-btn" type="submit" class="w-full rounded-2xl bg-brandPrimary text-white font-bold py-4 hover:brightness-95 transition">Entrar</button>
+        </form>
+
+        <div id="feedback" class="hidden mt-4 rounded-2xl px-4 py-3 text-sm"></div>
+
+        <div class="mt-8 rounded-3xl bg-brandBg border border-black/5 p-5">
+          <p class="text-sm font-semibold mb-1">Primeiro administrador</p>
+          <p class="text-xs text-black/65 leading-relaxed">Crie a conta no Firebase Auth e marque o campo <strong>role = admin</strong> em Firestore na coleção <strong>users</strong>. O painel já valida esse perfil no login.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  
+  <script type="module">
+    import { browserLocalPersistence, browserSessionPersistence, onAuthStateChanged, setPersistence, signInWithEmailAndPassword, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.4/firebase-auth.js';
+    import { auth } from './firebase-config.js';
+
+    const form = document.getElementById('login-form');
+    const feedback = document.getElementById('feedback');
+    const submitBtn = document.getElementById('submit-btn');
+    const forgotBtn = document.getElementById('forgot-password');
+
+    function showFeedback(message, ok = false) {
+      feedback.textContent = message;
+      feedback.className = `mt-4 rounded-2xl px-4 py-3 text-sm ${ok ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`;
+      feedback.classList.remove('hidden');
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) window.location.href = 'painel.html';
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      feedback.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Entrando...';
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const remember = document.getElementById('remember').checked;
+
+      try {
+        await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
+        await signInWithEmailAndPassword(auth, email, password);
+        window.location.href = 'painel.html';
+      } catch (error) {
+        console.error(error);
+        showFeedback('Não foi possível entrar. Confira e-mail e senha.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Entrar';
+      }
+    });
+
+    forgotBtn.addEventListener('click', async () => {
+      const email = document.getElementById('email').value.trim();
+      if (!email) {
+        showFeedback('Digite seu e-mail antes de usar a recuperação de senha.');
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showFeedback('E-mail de recuperação enviado com sucesso.', true);
+      } catch (error) {
+        console.error(error);
+        showFeedback('Não foi possível enviar o e-mail de recuperação.');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+/gestao/*
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/gestao/js/*
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/gestao/css/*
+  Cache-Control: no-cache, no-store, must-revalidate
